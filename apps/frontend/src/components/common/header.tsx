@@ -24,14 +24,10 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [isAccessingDashboard, setIsAccessingDashboard] = useState(false);
-  const lastScroll = useRef(0);
-  const isDesktop = useRef(false);
 
   useEffect(() => {
     const desktopQuery = window.matchMedia("(min-width: 48rem)");
     const updateViewport = () => {
-      isDesktop.current = desktopQuery.matches;
-      lastScroll.current = window.scrollY;
       if (!desktopQuery.matches) setShow(true);
     };
 

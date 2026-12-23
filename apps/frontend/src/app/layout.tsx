@@ -1,13 +1,19 @@
-
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Poppins } from "next/font/google";
 import "./globals.css";
 import SmoothScrolling from "../components/layout/SmoothScrolling";
-import Checks from "@/components/layout/Checks";
 import ThemeInit from "@/components/layout/ThemeInit";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import SiteChrome from "@/components/layout/SiteChrome";
 import { SITE_URL } from "@/lib/seo";
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+  variable: "--font-poppins",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -64,7 +70,7 @@ export default function SignalDeskLayout({
 }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body>
+      <body className={poppins.className}>
         <ThemeInit />
         <AuthProvider>
           <SmoothScrolling>

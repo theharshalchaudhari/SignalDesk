@@ -1,4 +1,3 @@
-
 import { Router, type RequestHandler } from "express";
 import { z } from "zod";
 import { authenticate } from "../../middleware/auth.js";
@@ -71,7 +70,6 @@ const firebaseLogin: RequestHandler = async (req, res, next): Promise<void> => {
       });
       return;
     }
-
     next(error);
   }
 };
@@ -100,7 +98,6 @@ const getSession: RequestHandler = async (req, res, next): Promise<void> => {
           ...(identity.picture ? { profileImage: identity.picture } : {}),
         },
         $setOnInsert: {
-          firebaseUid: identity.uid,
           roles: ["user"],
           isActive: true,
         },

@@ -1,8 +1,8 @@
-
 import { Router, type Express } from "express";
 import { authRoutes } from "../modules/auth/auth.routes.js";
 import { usersRoutes } from "../modules/users/users.routes.js";
 import { authenticate } from "../middleware/auth.js";
+import { isDatabaseConnected } from "../infrastructure/database/mongodb.js";
 
 export function registerRoutes(app: Express): void {
   const apiRouter = Router();
@@ -35,4 +35,16 @@ export function registerRoutes(app: Express): void {
 
   const notificationsRouter = Router();
   apiRouter.use("/notifications", notificationsRouter);
+
+  app.get("/health/ready", (_req, res) => {
+    const databaseConnected = isDatabaseConnected();
+    res.status(databaseConnected ? 200 : 503).json({
+      success: databaseConnected,
+      service: "signaldesk-backend",
+      status: databaseConnected ? "ready" : "not_ready",
+      dependencies: {
+        mongodb: databaseConnected ? "connected" : "disconnected",
+      },
+    });
+  });
 }

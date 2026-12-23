@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -18,9 +18,7 @@ import {
   ShieldAlert,
   Wifi,
 } from "lucide-react";
-import { readSessionUser, type signaldeskSessionUser } from "@/lib/auth/session";
-
-type SessionState = "loading" | "ready" | "error";
+import { useAuthSession } from "@/components/auth/AuthProvider";
 
 const navigation = [
   { label: "Overview", href: "#overview", icon: Gauge },
@@ -108,56 +106,23 @@ function EmptyState({
 }
 
 export default function DashboardOverview() {
-  const [user, setUser] = useState<signaldeskSessionUser | null>(null);
-  const [sessionState, setSessionState] = useState<SessionState>("loading");
-  const [sessionError, setSessionError] = useState<string | null>(null);
+  const { sessionUser, sessionStatus, refreshSession } = useAuthSession();
+  const [refreshError, setRefreshError] = useState<string | null>(null);
 
   const loadSession = useCallback(async () => {
-    setSessionState("loading");
-    setSessionError(null);
-
+    setRefreshError(null);
     try {
-      const response = await fetch("/api/auth/session", {
-        method: "GET",
-        credentials: "same-origin",
-        cache: "no-store",
-      });
-
-      if (response.status === 401) {
-        window.location.replace("/login?next=%2Fdashboard");
-        return;
-      }
-
-      if (!response.ok) {
-        throw new Error("Your authenticated MongoDB profile could not be loaded.");
-      }
-
-      const payload: unknown = await response.json();
-      const currentUser = readSessionUser(payload);
-
-      if (!currentUser) {
-        throw new Error("The session returned an invalid user profile.");
-      }
-
-      setUser(currentUser);
-      setSessionState("ready");
+      await refreshSession();
     } catch (error) {
-      setSessionError(
-        error instanceof Error
-          ? error.message
-          : "Unable to load your authenticated profile.",
+      setRefreshError(
+        error instanceof Error ? error.message : "Unable to verify the current session.",
       );
-      setSessionState("error");
     }
-  }, []);
+  }, [refreshSession]);
 
-  useEffect(() => {
-    void loadSession();
-  }, [loadSession]);
-
-  const firstName = user?.fullName.trim().split(/\s+/)[0] || "there";
+  const firstName = sessionUser?.fullName.trim().split(/\s+/)[0] || "there";
   const initials =
-    user?.fullName
+    sessionUser?.fullName
       .trim()
       .split(/\s+/)
       .slice(0, 2)
@@ -210,14 +175,14 @@ export default function DashboardOverview() {
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <span className="hidden text-xs text-[#8e8b9f] lg:inline">Workspace</span>
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#4b4960] bg-[#292735] text-xs font-semibold text-[#e7e3f5]">
-                {sessionState === "ready" ? initials : "…"}
+                {sessionStatus === "authenticated" ? initials : "…"}
               </span>
               <div className="hidden min-w-0 sm:block">
                 <p className="max-w-36 truncate text-xs font-medium text-white">
-                  {sessionState === "ready" ? user?.fullName : "Checking session"}
+                  {sessionStatus === "authenticated" ? sessionUser?.fullName : "Checking session"}
                 </p>
                 <p className="max-w-36 truncate text-[11px] text-[#8e8b9f]">
-                  {sessionState === "ready" ? user?.email : "Authentication"}
+                  {sessionStatus === "authenticated" ? sessionUser?.email : "Authentication"}
                 </p>
               </div>
               <ChevronDown size={15} className="hidden text-[#8e8b9f] sm:block" />
@@ -234,7 +199,7 @@ export default function DashboardOverview() {
                 <span className="text-[#d1cede]">Overview</span>
               </div>
               <h1 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                Welcome back, {sessionState === "ready" ? firstName : "…"}
+                Welcome back, {sessionStatus === "authenticated" ? firstName : "…"}
               </h1>
               <p className="mt-2 text-sm text-[#9693a8]">Monitor service health and coordinate incident response.</p>
             </div>
@@ -242,28 +207,28 @@ export default function DashboardOverview() {
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#3a3947] bg-[#1b1a23] px-3 py-2 text-xs text-[#aaa7ba]">
                 <span className={`h-2 w-2 rounded-full ${
-                  sessionState === "ready" ? "bg-[#42d99a]" : sessionState === "error" ? "bg-[#e45b75]" : "bg-[#a79bd8]"
+                  sessionStatus === "authenticated" ? "bg-[#42d99a]" : sessionStatus === "unavailable" ? "bg-[#e45b75]" : "bg-[#a79bd8]"
                 }`} />
-                {sessionState === "ready" ? "Authenticated" : sessionState === "error" ? "Session unavailable" : "Verifying session"}
+                {sessionStatus === "authenticated" ? "Authenticated" : sessionStatus === "unavailable" ? "Session unavailable" : sessionStatus === "unauthenticated" ? "Signed out" : "Verifying session"}
               </span>
               <button
                 type="button"
                 onClick={() => void loadSession()}
-                disabled={sessionState === "loading"}
+                disabled={sessionStatus === "checking"}
                 aria-label="Refresh authenticated session"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#3a3947] bg-[#1b1a23] text-[#aaa7ba] transition hover:border-[#625f79] hover:text-white disabled:cursor-wait disabled:opacity-50"
               >
-                <RefreshCw size={15} className={sessionState === "loading" ? "animate-spin" : ""} />
+                <RefreshCw size={15} className={sessionStatus === "checking" ? "animate-spin" : ""} />
               </button>
             </div>
           </section>
 
-          {sessionState === "error" ? (
+          {refreshError || sessionStatus === "unavailable" ? (
             <div className="mt-6 flex items-start gap-3 rounded-2xl border border-[#8f3548]/50 bg-[#451d2a]/30 p-4">
               <AlertCircle className="mt-0.5 shrink-0 text-[#ed7589]" size={18} />
               <div>
-                <p className="text-sm font-medium text-[#ffdce2]">Authentication could not be verified</p>
-                <p className="mt-1 text-xs text-[#d7a4af]">{sessionError}</p>
+                <p className="text-sm font-medium text-[#ffdce2]">Session verification is unavailable</p>
+                <p className="mt-1 text-xs text-[#d7a4af]">{refreshError || "The API could not verify your session. Check backend and database connectivity."}</p>
               </div>
             </div>
           ) : null}
@@ -307,18 +272,18 @@ export default function DashboardOverview() {
               <div className="mt-5 space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <span className="flex items-center gap-2 text-xs text-[#b8b5c7]"><CheckCircle2 size={15} className="text-[#48d79a]" />Authentication</span>
-                  <span className="text-xs text-[#8f8ca1]">{sessionState === "ready" ? "Verified" : sessionState === "error" ? "Unavailable" : "Checking"}</span>
+                  <span className="text-xs text-[#8f8ca1]">{sessionStatus === "authenticated" ? "Verified" : sessionStatus === "unavailable" ? "Unavailable" : "Checking"}</span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
                   <span className="flex items-center gap-2 text-xs text-[#b8b5c7]"><Database size={15} className="text-[#a99fe0]" />MongoDB user profile</span>
-                  <span className="text-xs text-[#8f8ca1]">{sessionState === "ready" ? "Verified" : "Unavailable"}</span>
+                  <span className="text-xs text-[#8f8ca1]">{sessionStatus === "authenticated" ? "Verified" : sessionStatus === "unavailable" ? "Unavailable" : "Checking"}</span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
                   <span className="flex items-center gap-2 text-xs text-[#b8b5c7]"><Wifi size={15} className="text-[#a99fe0]" />Real-time event stream</span>
                   <span className="text-xs text-[#8f8ca1]">Not connected</span>
                 </div>
                 <div className="mt-2 rounded-xl border border-[#3a3948] bg-[#22212b] p-3">
-                  <p className="text-xs leading-5 text-[#aaa7ba]">Your identity is verified through Firebase and synchronised to your MongoDB user record. Service, incident and monitoring metrics remain unavailable until their MongoDB-backed API routes are implemented.</p>
+                  <p className="text-xs leading-5 text-[#aaa7ba]">Firebase identity and the MongoDB user profile are checked through the shared application session. Service, incident and monitoring metrics remain unavailable until their MongoDB-backed API routes are implemented.</p>
                 </div>
               </div>
             </article>

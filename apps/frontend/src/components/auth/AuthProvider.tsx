@@ -16,9 +16,16 @@ import {
   type signaldeskSessionUser,
 } from "@/lib/auth/session";
 
+type SessionStatus =
+  | "checking"
+  | "authenticated"
+  | "unauthenticated"
+  | "unavailable";
+
 type AuthSessionContextValue = {
   sessionUser: signaldeskSessionUser | null;
   sessionChecked: boolean;
+  sessionStatus: SessionStatus;
   refreshSession: () => Promise<signaldeskSessionUser | null>;
 };
 
@@ -29,6 +36,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [sessionUser, setSessionUser] =
     useState<signaldeskSessionUser | null>(null);
   const [sessionChecked, setSessionChecked] = useState(false);
+  const [sessionStatus, setSessionStatus] =
+    useState<SessionStatus>("checking");
   const sessionUserRef = useRef<signaldeskSessionUser | null>(null);
   const sessionRevision = useRef(0);
   const sessionCheckPromise =
@@ -38,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (user: signaldeskSessionUser | null) => {
       sessionUserRef.current = user;
       setSessionUser(user);
+      setSessionStatus(user ? "authenticated" : "unauthenticated");
     },
     [],
   );
@@ -47,6 +57,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const revision = sessionRevision.current;
     setSessionChecked(false);
+    setSessionStatus("checking");
+
     const pending = (async () => {
       try {
         const response = await fetch("/api/auth/session", {
@@ -57,28 +69,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (revision !== sessionRevision.current) {
           return sessionUserRef.current;
         }
+
         if (response.status === 401) {
           updateSessionUser(null);
           await clearFirebaseClientSession();
           return null;
         }
+
         if (!response.ok) {
-          throw new Error("Unable to check your sign-in status. Please try again.");
+          const payload: unknown = await response.json().catch(() => null);
+          const message =
+            typeof payload === "object" &&
+            payload !== null &&
+            "error" in payload &&
+            typeof payload.error === "string"
+              ? payload.error
+              : `Session verification failed (HTTP ${response.status}).`;
+          throw new Error(message);
         }
 
         const payload: unknown = await response.json().catch(() => null);
         if (revision !== sessionRevision.current) {
           return sessionUserRef.current;
         }
+
         const user = readSessionUser(payload);
         if (!user) {
-          throw new Error("The session service returned an invalid profile.");
+          throw new Error("The session service returned an invalid user profile.");
         }
 
         updateSessionUser(user);
         return user;
+      } catch (error) {
+        if (revision === sessionRevision.current) {
+          setSessionStatus("unavailable");
+        }
+        throw error;
       } finally {
-        setSessionChecked(true);
+        if (revision === sessionRevision.current) {
+          setSessionChecked(true);
+        }
       }
     })();
 
@@ -102,7 +132,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setSessionChecked(true);
       } else {
         void refreshSession().catch((error: unknown) => {
-          console.error("Unable to check the signaldesk session.", error);
+          console.error("Unable to check the SignalDesk session.", error);
         });
       }
     };
@@ -125,6 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const isExpiredSessionRedirect =
       window.location.pathname === "/login" &&
       new URLSearchParams(window.location.search).get("sessionExpired") === "1";
+
     if (isExpiredSessionRedirect) {
       updateSessionUser(null);
       setSessionChecked(true);
@@ -136,7 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         cache: "no-store",
       })
         .catch((error: unknown) => {
-          console.error("Unable to clear the expired signaldesk session.", error);
+          console.error("Unable to clear the expired SignalDesk session.", error);
         })
         .finally(() => clearFirebaseClientSession())
         .catch((error: unknown) => {
@@ -144,7 +175,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
     } else {
       void refreshSession().catch((error: unknown) => {
-        console.error("Unable to check the signaldesk session.", error);
+        console.error("Unable to check the SignalDesk session.", error);
       });
     }
 
@@ -162,7 +193,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthSessionContext.Provider
-      value={{ sessionUser, sessionChecked, refreshSession }}
+      value={{ sessionUser, sessionChecked, sessionStatus, refreshSession }}
     >
       {children}
     </AuthSessionContext.Provider>

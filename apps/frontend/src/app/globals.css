@@ -1,12 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap");
 @import "tailwindcss";
 @import "@signaldesk/theme/custom.css";
 
-:root {
-  color-scheme: light dark;
-  --font-sans: "Poppins", sans-serif;
-  --font-serif: "Poppins", sans-serif;
-  --font-mono: "Poppins", sans-serif;
+:root,
+.dark {
+  --font-sans: var(--font-poppins), sans-serif;
+  --font-serif: var(--font-poppins), sans-serif;
+  --font-mono: var(--font-poppins), sans-serif;
 }
 
 html,
@@ -63,5 +62,5 @@ body {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: "Poppins", sans-serif;
+  font-family: var(--font-poppins), sans-serif;
 }
