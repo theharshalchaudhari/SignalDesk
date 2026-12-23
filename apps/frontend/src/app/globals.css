@@ -1,0 +1,67 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap");
+@import "tailwindcss";
+@import "@signaldesk/theme/custom.css";
+
+:root {
+  color-scheme: light dark;
+  --font-sans: "Poppins", sans-serif;
+  --font-serif: "Poppins", sans-serif;
+  --font-mono: "Poppins", sans-serif;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+  html:has(main[data-scroll-snap]) {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+  }
+
+  html:has(main[data-scroll-snap]) .landing-snap-section,
+  html:has(main[data-scroll-snap]) footer {
+    min-height: 100vh;
+    min-height: 100svh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+  html:has(main[data-scroll-snap]) {
+    scroll-snap-type: y proximity;
+    scroll-behavior: auto;
+  }
+}
+
+@media (max-height: 800px) and (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+  html:has(main[data-scroll-snap]) #home {
+    padding-top: clamp(4rem, 11vh, 5.5rem);
+    padding-bottom: 1.5rem;
+  }
+
+  html:has(main[data-scroll-snap]) #home h1 {
+    font-size: clamp(2.1rem, 7.5vh, 4rem);
+    line-height: 1.02;
+  }
+
+  html:has(main[data-scroll-snap]) #home p {
+    font-size: clamp(0.95rem, 2.5vh, 1.15rem);
+  }
+
+  html:has(main[data-scroll-snap]) #home button {
+    height: clamp(3rem, 9vh, 4rem);
+  }
+
+  html:has(main[data-scroll-snap]) #home .landing-hero-illustration {
+    max-height: 36vh;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Poppins", sans-serif;
+}

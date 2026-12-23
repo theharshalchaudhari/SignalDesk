@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/package",
+  "name": "@signaldesk/theme",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./custom.css": "./custom.css"
+  },
+  "files": [
+    "custom.css"
+  ]
+}

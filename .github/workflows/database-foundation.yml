@@ -1,0 +1,78 @@
+
+name: signaldesk Database Foundation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "backend/**"
+      - "infrastructure/migrations/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "package.json"
+      - ".github/workflows/database-foundation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "backend/**"
+      - "infrastructure/migrations/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "package.json"
+      - ".github/workflows/database-foundation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-foundation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  database-foundation:
+    name: Validate backend and database foundation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Activate pnpm
+        run: corepack prepare pnpm@12.26.0 --activate
+
+      - name: Verify toolchain
+        run: |
+          node --version
+          pnpm --version
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate migration directory
+        shell: bash
+        run: |
+          if [[ ! -d infrastructure/migrations ]]; then
+            echo "::error::infrastructure/migrations does not exist."
+            exit 1
+          fi
+
+          echo "Migration files:"
+          find infrastructure/migrations -type f -print
+
+      - name: Check patch formatting
+        run: git diff --check
+
+      - name: Type-check backend
+        run: pnpm --filter @academy/backend check-types
