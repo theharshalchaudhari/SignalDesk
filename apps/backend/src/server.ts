@@ -3,34 +3,63 @@ import { createServer } from "node:http";
 
 import { buildApp } from "./app/build-app.js";
 import { env } from "./config/env.js";
+import {
+  connectDatabase,
+  disconnectDatabase,
+} from "./infrastructure/database/mongodb.js";
 
 const app = buildApp();
 const server = createServer(app);
 
-server.listen(env.PORT, env.HOST, () => {
-  console.info(
-    `SignalDesk API running at http://${env.HOST}:${env.PORT}`,
-  );
-});
+let shuttingDown = false;
+
+async function startServer(): Promise<void> {
+  await connectDatabase();
+  console.info("SignalDesk MongoDB connection established.");
+
+  server.listen(env.PORT, env.HOST, () => {
+    console.info(
+      `SignalDesk API running at http://${env.HOST}:${env.PORT}`,
+    );
+  });
+}
 
 server.on("error", (error: NodeJS.ErrnoException) => {
-  console.error("Failed to start SignalDesk API:", error);
+  console.error("SignalDesk API server error:", error);
   process.exitCode = 1;
 });
 
-const shutdown = (signal: string): void => {
-  console.info(`${signal} received. Shutting down server...`);
+async function shutdown(signal: string): Promise<void> {
+  if (shuttingDown) return;
+  shuttingDown = true;
 
-  server.close((error) => {
-    if (error) {
-      console.error("Error during server shutdown:", error);
-      process.exitCode = 1;
-      return;
+  console.info(`${signal} received. Shutting down SignalDesk API...`);
+
+  try {
+    if (server.listening) {
+      await new Promise<void>((resolve, reject) => {
+        server.close((error) => {
+          if (error) reject(error);
+          else resolve();
+        });
+      });
     }
 
-    console.info("SignalDesk API stopped.");
-  });
-};
+    await disconnectDatabase();
+    console.info("SignalDesk API and MongoDB connection stopped.");
+  } catch (error) {
+    console.error("Error during SignalDesk shutdown:", error);
+    process.exitCode = 1;
+  }
+}
 
-process.on("SIGINT", () => shutdown("SIGINT"));
-process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.once("SIGINT", () => void shutdown("SIGINT"));
+process.once("SIGTERM", () => void shutdown("SIGTERM"));
+
+void startServer().catch(async (error: unknown) => {
+  console.error("Failed to start SignalDesk API:", error);
+  await disconnectDatabase().catch((disconnectError: unknown) => {
+    console.error("Failed to close MongoDB after startup error:", disconnectError);
+  });
+  process.exitCode = 1;
+});

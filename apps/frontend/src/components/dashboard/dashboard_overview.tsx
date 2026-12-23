@@ -6,23 +6,17 @@ import Link from "next/link";
 import {
   Activity,
   AlertCircle,
-  ArrowDownRight,
-  ArrowUpRight,
   Bell,
   CheckCircle2,
   ChevronDown,
-  CircleHelp,
   Clock3,
-  Command,
   Database,
   Gauge,
-  GitBranch,
   Layers3,
   RefreshCw,
   Server,
   ShieldAlert,
   Wifi,
-  XCircle,
 } from "lucide-react";
 import { readSessionUser, type signaldeskSessionUser } from "@/lib/auth/session";
 
@@ -108,9 +102,7 @@ function EmptyState({
         <Icon size={21} strokeWidth={1.7} />
       </span>
       <h3 className="mt-4 text-sm font-medium text-[#e5e3ed]">{title}</h3>
-      <p className="mt-1.5 max-w-xs text-xs leading-5 text-[#858397]">
-        {description}
-      </p>
+      <p className="mt-1.5 max-w-xs text-xs leading-5 text-[#858397]">{description}</p>
     </div>
   );
 }
@@ -137,7 +129,7 @@ export default function DashboardOverview() {
       }
 
       if (!response.ok) {
-        throw new Error("Your authenticated session could not be verified.");
+        throw new Error("Your authenticated MongoDB profile could not be loaded.");
       }
 
       const payload: unknown = await response.json();
@@ -153,7 +145,7 @@ export default function DashboardOverview() {
       setSessionError(
         error instanceof Error
           ? error.message
-          : "Unable to load your authenticated session.",
+          : "Unable to load your authenticated profile.",
       );
       setSessionState("error");
     }
@@ -176,7 +168,7 @@ export default function DashboardOverview() {
     <>
       <style>{`
         body:has(.signaldesk-dashboard) nav[aria-label="Main navigation"],
-        body:has(.signaldesk-dashboard) footer {
+        body:has(.signaldesk-dashboard) footer:not(.signaldesk-dashboard-footer) {
           display: none !important;
         }
         body:has(.signaldesk-dashboard) {
@@ -184,10 +176,7 @@ export default function DashboardOverview() {
         }
       `}</style>
 
-      <main
-        className="signaldesk-dashboard min-h-dvh bg-[#111117] pb-10 text-white"
-        id="overview"
-      >
+      <main className="signaldesk-dashboard min-h-dvh bg-[#111117] pb-10 text-white" id="overview">
         <header className="sticky top-0 z-40 border-b border-[#302f3c] bg-[#14141c]/95 backdrop-blur-xl">
           <div className="mx-auto flex h-[72px] max-w-[1500px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <Link href="/" aria-label="SignalDesk home" className="flex shrink-0 items-center">
@@ -219,9 +208,7 @@ export default function DashboardOverview() {
             </nav>
 
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-              <span className="hidden text-xs text-[#8e8b9f] lg:inline">
-                Workspace
-              </span>
+              <span className="hidden text-xs text-[#8e8b9f] lg:inline">Workspace</span>
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#4b4960] bg-[#292735] text-xs font-semibold text-[#e7e3f5]">
                 {sessionState === "ready" ? initials : "…"}
               </span>
@@ -249,27 +236,15 @@ export default function DashboardOverview() {
               <h1 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                 Welcome back, {sessionState === "ready" ? firstName : "…"}
               </h1>
-              <p className="mt-2 text-sm text-[#9693a8]">
-                Monitor service health and coordinate incident response.
-              </p>
+              <p className="mt-2 text-sm text-[#9693a8]">Monitor service health and coordinate incident response.</p>
             </div>
 
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#3a3947] bg-[#1b1a23] px-3 py-2 text-xs text-[#aaa7ba]">
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    sessionState === "ready"
-                      ? "bg-[#42d99a]"
-                      : sessionState === "error"
-                        ? "bg-[#e45b75]"
-                        : "bg-[#a79bd8]"
-                  }`}
-                />
-                {sessionState === "ready"
-                  ? "Authenticated"
-                  : sessionState === "error"
-                    ? "Session unavailable"
-                    : "Verifying session"}
+                <span className={`h-2 w-2 rounded-full ${
+                  sessionState === "ready" ? "bg-[#42d99a]" : sessionState === "error" ? "bg-[#e45b75]" : "bg-[#a79bd8]"
+                }`} />
+                {sessionState === "ready" ? "Authenticated" : sessionState === "error" ? "Session unavailable" : "Verifying session"}
               </span>
               <button
                 type="button"
@@ -278,10 +253,7 @@ export default function DashboardOverview() {
                 aria-label="Refresh authenticated session"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#3a3947] bg-[#1b1a23] text-[#aaa7ba] transition hover:border-[#625f79] hover:text-white disabled:cursor-wait disabled:opacity-50"
               >
-                <RefreshCw
-                  size={15}
-                  className={sessionState === "loading" ? "animate-spin" : ""}
-                />
+                <RefreshCw size={15} className={sessionState === "loading" ? "animate-spin" : ""} />
               </button>
             </div>
           </section>
@@ -290,163 +262,69 @@ export default function DashboardOverview() {
             <div className="mt-6 flex items-start gap-3 rounded-2xl border border-[#8f3548]/50 bg-[#451d2a]/30 p-4">
               <AlertCircle className="mt-0.5 shrink-0 text-[#ed7589]" size={18} />
               <div>
-                <p className="text-sm font-medium text-[#ffdce2]">
-                  Authentication could not be verified
-                </p>
+                <p className="text-sm font-medium text-[#ffdce2]">Authentication could not be verified</p>
                 <p className="mt-1 text-xs text-[#d7a4af]">{sessionError}</p>
               </div>
             </div>
           ) : null}
 
           <section className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <MetricCard
-              label="Monitored services"
-              description="Service inventory from your workspace"
-              icon={Server}
-              tone="blue"
-            />
-            <MetricCard
-              label="Open incidents"
-              description="Incidents requiring investigation"
-              icon={ShieldAlert}
-              tone="red"
-            />
-            <MetricCard
-              label="Failed checks"
-              description="Recorded server-side health-check failures"
-              icon={Activity}
-              tone="purple"
-            />
-            <MetricCard
-              label="User reports"
-              description="Issues submitted for team review"
-              icon={Bell}
-              tone="green"
-            />
+            <MetricCard label="Monitored services" description="Service inventory from your workspace" icon={Server} tone="blue" />
+            <MetricCard label="Open incidents" description="Incidents requiring investigation" icon={ShieldAlert} tone="red" />
+            <MetricCard label="Failed checks" description="Recorded server-side health-check failures" icon={Activity} tone="purple" />
+            <MetricCard label="User reports" description="Issues submitted for team review" icon={Bell} tone="green" />
           </section>
 
           <section className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(300px,0.85fr)]">
             <article className="rounded-2xl border border-[#343341] bg-[#1a1922] p-5">
-              <PanelHeader
-                title="Service health"
-                description="Current state of registered application services"
-                action="Live inventory"
-              />
-              <EmptyState
-                icon={Server}
-                title="Service data is not connected yet"
-                description="Registered services and their latest health checks will appear here when the services API is available."
-              />
+              <PanelHeader title="Service health" description="Current state of registered application services" action="Live inventory" />
+              <EmptyState icon={Server} title="Service data is not connected yet" description="Registered services and their latest health checks will appear here when the services API is available." />
             </article>
-
             <article className="rounded-2xl border border-[#343341] bg-[#1a1922] p-5">
-              <PanelHeader
-                title="Incident status"
-                description="Open incidents grouped by lifecycle state"
-              />
-              <EmptyState
-                icon={ShieldAlert}
-                title="No incident feed available"
-                description="Incident counts and status distribution will appear after the incident data endpoint is connected."
-              />
+              <PanelHeader title="Incident status" description="Open incidents grouped by lifecycle state" />
+              <EmptyState icon={ShieldAlert} title="No incident feed available" description="Incident counts and status distribution will appear after the incident data endpoint is connected." />
             </article>
           </section>
 
           <section className="mt-5 grid gap-5 xl:grid-cols-2">
-            <article
-              id="services"
-              className="scroll-mt-24 rounded-2xl border border-[#343341] bg-[#1a1922] p-5"
-            >
-              <PanelHeader
-                title="Registered services"
-                description="Services configured for automated monitoring"
-              />
-              <EmptyState
-                icon={Layers3}
-                title="Service inventory is empty"
-                description="This view will list service name, environment, endpoint, current state and latest check time from MongoDB."
-              />
+            <article id="services" className="scroll-mt-24 rounded-2xl border border-[#343341] bg-[#1a1922] p-5">
+              <PanelHeader title="Registered services" description="Services configured for automated monitoring" />
+              <EmptyState icon={Layers3} title="Service inventory is empty" description="This view will list service name, environment, endpoint, current state and latest check time from MongoDB." />
             </article>
-
-            <article
-              id="incidents"
-              className="scroll-mt-24 rounded-2xl border border-[#343341] bg-[#1a1922] p-5"
-            >
-              <PanelHeader
-                title="Active incidents"
-                description="Incidents currently moving through response"
-                action="Incident queue"
-              />
-              <EmptyState
-                icon={Clock3}
-                title="Incident records are not connected"
-                description="Open, acknowledged, investigating and mitigating incidents will be listed here from the incident store."
-              />
+            <article id="incidents" className="scroll-mt-24 rounded-2xl border border-[#343341] bg-[#1a1922] p-5">
+              <PanelHeader title="Active incidents" description="Incidents currently moving through response" action="Incident queue" />
+              <EmptyState icon={Clock3} title="Incident records are not connected" description="Open, acknowledged, investigating and mitigating incidents will be listed here from the incident store." />
             </article>
           </section>
 
-          <section
-            id="activity"
-            className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]"
-          >
+          <section id="activity" className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
             <article className="rounded-2xl border border-[#343341] bg-[#1a1922] p-5">
-              <PanelHeader
-                title="Monitoring history"
-                description="Historical health-check outcomes and response times"
-                action="History"
-              />
-              <EmptyState
-                icon={Activity}
-                title="Monitoring history will appear here"
-                description="Charts will be populated from persisted monitoring checks. No sample series or fabricated uptime values are shown."
-              />
+              <PanelHeader title="Monitoring history" description="Historical health-check outcomes and response times" action="History" />
+              <EmptyState icon={Activity} title="Monitoring history will appear here" description="Charts will be populated from persisted monitoring checks. No sample series or fabricated uptime values are shown." />
             </article>
-
             <article className="rounded-2xl border border-[#343341] bg-[#1a1922] p-5">
-              <PanelHeader
-                title="Workspace connection"
-                description="Current application connectivity"
-              />
+              <PanelHeader title="Workspace connection" description="Current application connectivity" />
               <div className="mt-5 space-y-4">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="flex items-center gap-2 text-xs text-[#b8b5c7]">
-                    <CheckCircle2 size={15} className="text-[#48d79a]" />
-                    Authentication
-                  </span>
-                  <span className="text-xs text-[#8f8ca1]">
-                    {sessionState === "ready"
-                      ? "Verified"
-                      : sessionState === "error"
-                        ? "Unavailable"
-                        : "Checking"}
-                  </span>
+                  <span className="flex items-center gap-2 text-xs text-[#b8b5c7]"><CheckCircle2 size={15} className="text-[#48d79a]" />Authentication</span>
+                  <span className="text-xs text-[#8f8ca1]">{sessionState === "ready" ? "Verified" : sessionState === "error" ? "Unavailable" : "Checking"}</span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="flex items-center gap-2 text-xs text-[#b8b5c7]">
-                    <Database size={15} className="text-[#a99fe0]" />
-                    MongoDB operational data
-                  </span>
-                  <span className="text-xs text-[#8f8ca1]">API pending</span>
+                  <span className="flex items-center gap-2 text-xs text-[#b8b5c7]"><Database size={15} className="text-[#a99fe0]" />MongoDB user profile</span>
+                  <span className="text-xs text-[#8f8ca1]">{sessionState === "ready" ? "Verified" : "Unavailable"}</span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="flex items-center gap-2 text-xs text-[#b8b5c7]">
-                    <Wifi size={15} className="text-[#a99fe0]" />
-                    Real-time event stream
-                  </span>
-                  <span className="text-xs text-[#8f8ca1]">API pending</span>
+                  <span className="flex items-center gap-2 text-xs text-[#b8b5c7]"><Wifi size={15} className="text-[#a99fe0]" />Real-time event stream</span>
+                  <span className="text-xs text-[#8f8ca1]">Not connected</span>
                 </div>
                 <div className="mt-2 rounded-xl border border-[#3a3948] bg-[#22212b] p-3">
-                  <p className="text-xs leading-5 text-[#aaa7ba]">
-                    The dashboard shell is connected to the authenticated session.
-                    Service, incident and monitoring metrics remain intentionally
-                    unavailable until their MongoDB-backed API routes are implemented.
-                  </p>
+                  <p className="text-xs leading-5 text-[#aaa7ba]">Your identity is verified through Firebase and synchronised to your MongoDB user record. Service, incident and monitoring metrics remain unavailable until their MongoDB-backed API routes are implemented.</p>
                 </div>
               </div>
             </article>
           </section>
 
-          <footer className="mt-8 flex flex-col justify-between gap-2 border-t border-[#302f3c] pt-5 text-[11px] text-[#777588] sm:flex-row">
+          <footer className="signaldesk-dashboard-footer mt-8 flex flex-col justify-between gap-2 border-t border-[#302f3c] pt-5 text-[11px] text-[#777588] sm:flex-row">
             <span>SignalDesk · Application monitoring and incident management</span>
             <span>Workspace overview</span>
           </footer>
