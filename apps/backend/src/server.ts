@@ -12,16 +12,47 @@ const app = buildApp();
 const server = createServer(app);
 
 let shuttingDown = false;
+let databaseRetryTimer: NodeJS.Timeout | null = null;
+const DATABASE_RETRY_INTERVAL_MS = 15_000;
 
 async function startServer(): Promise<void> {
-  await connectDatabase();
-  console.info("SignalDesk MongoDB connection established.");
-
-  server.listen(env.PORT, env.HOST, () => {
-    console.info(
-      `SignalDesk API running at http://${env.HOST}:${env.PORT}`,
-    );
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(env.PORT, env.HOST, () => {
+      server.off("error", reject);
+      resolve();
+    });
   });
+  console.info(
+    `SignalDesk API running at http://${env.HOST}:${env.PORT}`,
+  );
+  void connectDatabaseWithRetry();
+}
+
+async function connectDatabaseWithRetry(): Promise<void> {
+  while (!shuttingDown) {
+    try {
+      await connectDatabase();
+      if (shuttingDown) {
+        await disconnectDatabase();
+        return;
+      }
+      console.info("SignalDesk MongoDB connection established.");
+      return;
+    } catch (error) {
+      if (shuttingDown) return;
+      console.error(
+        `MongoDB is unavailable; database-backed routes will return 503. Retrying in ${DATABASE_RETRY_INTERVAL_MS / 1000}s.`,
+        error,
+      );
+      await new Promise<void>((resolve) => {
+        databaseRetryTimer = setTimeout(() => {
+          databaseRetryTimer = null;
+          resolve();
+        }, DATABASE_RETRY_INTERVAL_MS);
+      });
+    }
+  }
 }
 
 server.on("error", (error: NodeJS.ErrnoException) => {
@@ -32,6 +63,10 @@ server.on("error", (error: NodeJS.ErrnoException) => {
 async function shutdown(signal: string): Promise<void> {
   if (shuttingDown) return;
   shuttingDown = true;
+  if (databaseRetryTimer) {
+    clearTimeout(databaseRetryTimer);
+    databaseRetryTimer = null;
+  }
 
   console.info(`${signal} received. Shutting down SignalDesk API...`);
 

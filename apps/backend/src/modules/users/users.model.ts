@@ -1,8 +1,8 @@
 
-import { model, models, Schema } from "mongoose";
+import mongoose from "mongoose";
 import type { UserRecord } from "./users.repository.js";
 
-const userSchema = new Schema<UserRecord>(
+const userSchema = new mongoose.Schema<UserRecord>(
   {
     firebaseUid: {
       type: String,
@@ -48,5 +48,5 @@ const userSchema = new Schema<UserRecord>(
   },
 );
 
-export const UserModel =
-  models.User || model<UserRecord>("User", userSchema);
+export const UserModel: mongoose.Model<UserRecord> =
+  mongoose.models.User || mongoose.model<UserRecord>("User", userSchema);

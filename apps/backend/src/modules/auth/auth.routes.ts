@@ -2,7 +2,6 @@ import { Router, type RequestHandler } from "express";
 import { z } from "zod";
 import { authenticate } from "../../middleware/auth.js";
 import { getFirebaseAdminAuth } from "../../infrastructure/firebase/firebase-admin.js";
-import { UserModel } from "../users/users.model.js";
 
 export const authRoutes: ReturnType<typeof Router> = Router();
 
@@ -74,7 +73,7 @@ const firebaseLogin: RequestHandler = async (req, res, next): Promise<void> => {
   }
 };
 
-const getSession: RequestHandler = async (req, res, next): Promise<void> => {
+const getSession: RequestHandler = (req, res): void => {
   const identity = req.user;
 
   if (!identity) {
@@ -86,51 +85,15 @@ const getSession: RequestHandler = async (req, res, next): Promise<void> => {
     return;
   }
 
-  try {
-    const fullName = identity.name?.trim() || identity.email || "SignalDesk user";
-    const user = await UserModel.findOneAndUpdate(
-      { firebaseUid: identity.uid },
-      {
-        $set: {
-          email: identity.email ?? null,
-          fullName,
-          phone: identity.phone ?? null,
-          ...(identity.picture ? { profileImage: identity.picture } : {}),
-        },
-        $setOnInsert: {
-          roles: ["user"],
-          isActive: true,
-        },
-      },
-      {
-        new: true,
-        upsert: true,
-        setDefaultsOnInsert: true,
-        runValidators: true,
-      },
-    ).exec();
-
-    if (!user || !user.isActive) {
-      res.status(403).json({
-        success: false,
-        error: "USER_DISABLED",
-        message: "This SignalDesk account is disabled.",
-      });
-      return;
-    }
-
-    res.status(200).json({
-      success: true,
-      user: {
-        id: user._id.toString(),
-        fullName: user.fullName,
-        email: user.email,
-        phone: user.phone,
-      },
-    });
-  } catch (error) {
-    next(error);
-  }
+  res.status(200).json({
+    success: true,
+    user: {
+      id: identity.uid,
+      fullName: identity.name?.trim() || identity.email || "SignalDesk user",
+      email: identity.email ?? null,
+      phone: identity.phone ?? null,
+    },
+  });
 };
 
 const logout: RequestHandler = (_req, res): void => {
