@@ -3,6 +3,7 @@ export type signaldeskSessionUser = {
   fullName: string;
   email: string | null;
   phone: string | null;
+  profileImage: string | null;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -16,7 +17,10 @@ export function readSessionUser(value: unknown): signaldeskSessionUser | null {
     typeof user.id !== "string" ||
     typeof user.fullName !== "string" ||
     (user.email !== null && typeof user.email !== "string") ||
-    (user.phone !== null && typeof user.phone !== "string")
+    (user.phone !== null && typeof user.phone !== "string") ||
+    (user.profileImage !== undefined &&
+      user.profileImage !== null &&
+      typeof user.profileImage !== "string")
   ) {
     return null;
   }
@@ -25,5 +29,7 @@ export function readSessionUser(value: unknown): signaldeskSessionUser | null {
     fullName: user.fullName,
     email: user.email,
     phone: user.phone,
+    profileImage:
+      typeof user.profileImage === "string" ? user.profileImage : null,
   };
 }

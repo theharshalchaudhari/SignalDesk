@@ -6,18 +6,19 @@ import { observeNearViewport } from "@/lib/observe-near-viewport";
 import { FeaturePill, type FeaturePillItem } from "./FeaturePill";
 
 const FEATURE_PILLS: FeaturePillItem[] = [
-  { label: "Recorded Lectures", side: "left", offsetClass: "lg:translate-x-0" },
-  { label: "Basic Skills", side: "left", offsetClass: "lg:translate-x-6" },
-  { label: "Mock Tests", side: "left", offsetClass: "lg:-translate-x-2" },
-  { label: "Expert Trainers", side: "left", offsetClass: "lg:translate-x-8" },
-  { label: "Flexible Batch", side: "left", offsetClass: "lg:translate-x-10" },
-  { label: "Personalised Attention", side: "left", offsetClass: "lg:translate-x-16" },
+  { label: "Service monitoring", side: "left", offsetClass: "lg:translate-x-0" },
+  { label: "Health-check intervals", side: "left", offsetClass: "lg:translate-x-6" },
+  { label: "Response-time tracking", side: "left", offsetClass: "lg:-translate-x-2" },
+  { label: "Failure detection", side: "left", offsetClass: "lg:translate-x-8" },
+  { label: "Threshold alerts", side: "left", offsetClass: "lg:translate-x-10" },
+  { label: "Recovery history", side: "left", offsetClass: "lg:translate-x-16" },
 
-  { label: "Practical Learning", side: "right", offsetClass: "lg:-translate-x-6" },
-  { label: "Recognised Certificate", side: "right", offsetClass: "lg:-translate-x-4" },
-  { label: "Notes Access", side: "right", offsetClass: "lg:-translate-x-10" },
-  { label: "En/Mr Typing", side: "right", offsetClass: "lg:-translate-x-2" },
-  { label: "Career Support", side: "right", offsetClass: "lg:-translate-x-12" },
+  { label: "User issue reports", side: "right", offsetClass: "lg:-translate-x-6" },
+  { label: "Application context", side: "right", offsetClass: "lg:-translate-x-4" },
+  { label: "Report correlation", side: "right", offsetClass: "lg:-translate-x-10" },
+  { label: "Severity & priority", side: "right", offsetClass: "lg:-translate-x-2" },
+  { label: "Team assignment", side: "right", offsetClass: "lg:-translate-x-12" },
+  { label: "Resolution timeline", side: "right", offsetClass: "lg:-translate-x-8" },
 ];
 
 type FeaturesProps = {
@@ -28,8 +29,8 @@ type FeaturesProps = {
 };
 
 export function Features({
-  heading = "We handle everything",
-  subtitle = "Discover, enroll, learn and code all in one place",
+  heading = "Monitor, detect, and resolve",
+  subtitle = "Bring service health, user reports, and incident response together.",
   pills = FEATURE_PILLS,
   className = "",
 }: FeaturesProps) {
@@ -210,10 +211,42 @@ export function Features({
           </div>
 
           <div
-            aria-hidden="true"
-            className="hidden min-h-[260px] lg:block"
-            data-slot="phone-placeholder"
-          />
+            role="group"
+            aria-label="Monitoring and incident workflow preview"
+            className="hidden min-h-[300px] flex-col items-center justify-center lg:flex"
+          >
+            <div className="w-full max-w-[260px] rounded-3xl border border-border bg-card p-5 shadow-xl">
+              <div className="flex items-center gap-3 border-b border-border pb-4">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                  <span className="size-3 rounded-full bg-primary" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-card-foreground">
+                    SignalDesk workflow
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    One view from signal to resolution
+                  </p>
+                </div>
+              </div>
+              <div className="mt-4 space-y-3">
+                {[
+                  "Scheduled health checks",
+                  "Failure or user report detected",
+                  "Incident investigated and resolved",
+                ].map((step, index) => (
+                  <div key={step} className="flex items-center gap-3">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
+                      {index + 1}
+                    </span>
+                    <span className="text-xs leading-5 text-card-foreground">
+                      {step}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
 
           <div className="features-cluster-right flex flex-wrap justify-center gap-5 will-change-transform lg:justify-end">
             {rightPills.map((pill, idx) => (

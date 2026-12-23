@@ -1,65 +1,118 @@
+
 "use client";
 
-import { useCallback, useState } from "react";
-import { AlertCircle, RefreshCw } from "lucide-react";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  CircleAlert,
+} from "lucide-react";
 import { useAuthSession } from "@/components/auth/AuthProvider";
 
+const usage = [
+  { label: "On-call shifts", value: 20, color: "bg-primary" },
+  { label: "Status pages", value: 25, color: "bg-foreground" },
+  { label: "Alerts used", value: 40, color: "bg-muted-foreground" },
+  { label: "Reports", value: 15, color: "bg-muted-foreground/50" },
+];
+
+const highlights = [
+  {
+    value: "38",
+    label: "Critical issues",
+    change: "+12%",
+    positive: true,
+  },
+  {
+    value: "26",
+    label: "Days spent",
+    change: "+24%",
+    positive: true,
+  },
+  {
+    value: "103",
+    label: "Overnight work",
+    change: "-64%",
+    positive: false,
+  },
+];
+
 export default function DashboardIntro() {
-  const { sessionUser, sessionStatus, refreshSession } = useAuthSession();
-  const [refreshError, setRefreshError] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
+  const { sessionUser } = useAuthSession();
 
-  const handleRefresh = useCallback(async () => {
-    setRefreshError(null);
-    setRefreshing(true);
-    try {
-      await refreshSession();
-    } catch (error) {
-      setRefreshError(error instanceof Error ? error.message : "Unable to verify the current session.");
-    } finally {
-      setRefreshing(false);
-    }
-  }, [refreshSession]);
-
-  const statusLabel =
-    sessionStatus === "authenticated" ? "Authenticated" :
-    sessionStatus === "unavailable" ? "Unavailable" :
-    sessionStatus === "unauthenticated" ? "Signed out" : "Verifying";
+  const firstName =
+    sessionUser?.fullName?.trim().split(/\s+/)[0] || "there";
 
   return (
-    <>
-      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <div className="flex items-center gap-2 text-[10px] leading-4 text-muted-foreground">
-            <span>Workspace</span><span className="text-muted-foreground/60">/</span><span className="text-foreground">Overview</span>
-          </div>
-          <h1 className="mt-[9px] text-[25px] font-semibold leading-[32px] tracking-[-0.7px] text-foreground">
-            Welcome back, {sessionStatus === "authenticated" ? sessionUser?.fullName.split(/\s+/)[0] : "…"}
-          </h1>
-          <p className="mt-[3px] text-[11px] leading-[17px] text-muted-foreground">Monitor service health and coordinate incident response.</p>
+    <section className="mt-5 grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-end">
+      <div>
+        <h1 className="text-3xl font-normal leading-tight tracking-tight text-foreground sm:text-4xl">
+          Welcome in,{" "}
+          <span className="font-medium text-primary">{firstName}</span>
+        </h1>
+
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-2">
+          {usage.map((item) => (
+            <div key={item.label}>
+              <div className="mb-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span>{item.label}</span>
+                <span>{item.value}%</span>
+              </div>
+
+              <div
+                className="h-8 overflow-hidden rounded-full bg-muted"
+                role="meter"
+                aria-label={item.label}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={item.value}
+              >
+                <div
+                  className={`h-full rounded-full ${item.color}`}
+                  style={{ width: `${item.value}%` }}
+                />
+              </div>
+            </div>
+          ))}
         </div>
-        <div className="flex items-center gap-1.5 pb-[1px]">
-          <span className="inline-flex h-[30px] items-center gap-[7px] rounded-full border border-border bg-muted/60 px-[11px] text-[10px] text-muted-foreground">
-            <span className={`size-[7px] rounded-full ${
-              sessionStatus === "authenticated" ? "bg-emerald-500" :
-              sessionStatus === "unavailable" ? "bg-destructive" : "bg-muted-foreground"
-            }`} />
-            {statusLabel}
-          </span>
-          <button type="button" onClick={() => void handleRefresh()} disabled={refreshing || sessionStatus === "checking"} aria-label="Refresh session" className="flex size-[32px] items-center justify-center rounded-full border border-border bg-muted/60 text-muted-foreground transition-colors hover:text-foreground disabled:cursor-wait disabled:opacity-50">
-            <RefreshCw size={13} className={refreshing ? "animate-spin" : ""} />
-          </button>
-        </div>
-      </section>
-      {refreshError || sessionStatus === "unavailable" ? (
-        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive/10 p-3.5">
-          <AlertCircle size={16} className="mt-0.5 shrink-0 text-destructive" />
-          <div>
-            <p className="text-xs font-medium text-foreground">Session verification unavailable</p>
-            <p className="mt-1 text-[10px] leading-4 text-muted-foreground">{refreshError || "The API could not verify your session. Check backend and database connectivity."}</p>
-          </div>
-        </div>
-      ) : null}
-    </>
+      </div>
+
+      <div className="grid grid-cols-3 gap-3 sm:gap-5 lg:pl-2">
+        {highlights.map((item, index) => {
+          const TrendIcon = item.positive ? ArrowUpRight : ArrowDownRight;
+
+          return (
+            <div key={item.label} className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`flex size-5 shrink-0 items-center justify-center rounded-full ${
+                    item.positive
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-destructive text-destructive-foreground"
+                  }`}
+                >
+                  {index === 0 ? (
+                    <CircleAlert size={12} />
+                  ) : (
+                    <TrendIcon size={12} strokeWidth={2.5} />
+                  )}
+                </span>
+
+                <span className="text-xs font-medium text-foreground">
+                  {item.change}
+                </span>
+              </div>
+
+              <p className="mt-1 text-3xl font-light leading-none tracking-tight text-foreground sm:text-4xl">
+                {item.value}
+              </p>
+
+              <p className="mt-1 text-xs leading-4 text-muted-foreground">
+                {item.label}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }

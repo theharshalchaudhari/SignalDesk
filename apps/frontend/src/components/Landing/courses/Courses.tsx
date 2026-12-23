@@ -1,28 +1,58 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
-
-import { COURSE_CATALOG, type CourseItem } from "@signaldesk/course-catalog";
+import { useEffect, useRef } from "react";
+import {
+  Activity,
+  ArrowUpRight,
+  BellRing,
+  CreditCard,
+  KeyRound,
+  ShoppingBag,
+} from "lucide-react";
 import { observeNearViewport } from "@/lib/observe-near-viewport";
-import { CourseCard } from "./CourseCard";
 import { GsapButton } from "../../common/Gsapbutton";
-import { Svg } from "../../layout/Svg";
+
+const DEMO_SERVICES = [
+  {
+    name: "Payment API",
+    category: "Transaction service",
+    description:
+      "Monitor payment endpoints for availability, slow responses, and repeated failures.",
+    icon: CreditCard,
+    number: "01",
+  },
+  {
+    name: "Authentication API",
+    category: "Identity service",
+    description:
+      "Track authentication service health and detect disruptions before they spread.",
+    icon: KeyRound,
+    number: "02",
+  },
+  {
+    name: "E-commerce API",
+    category: "Application service",
+    description:
+      "Keep storefront and order services visible from one monitoring workspace.",
+    icon: ShoppingBag,
+    number: "03",
+  },
+  {
+    name: "Notification API",
+    category: "Messaging service",
+    description:
+      "Follow notification service availability and retain a history of health checks.",
+    icon: BellRing,
+    number: "04",
+  },
+];
 
 type CoursesProps = {
-  courses?: readonly CourseItem[];
   onExploreAll?: () => void;
-  onEnroll?: (course: CourseItem) => void;
   className?: string;
 };
 
-export function Courses({
-  courses = COURSE_CATALOG,
-  onExploreAll,
-  onEnroll,
-  className = "",
-}: CoursesProps) {
-  const router = useRouter();
+export function Courses({ onExploreAll, className = "" }: CoursesProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -38,7 +68,7 @@ export function Courses({
           const gsap = gsapModule.default;
           gsap.registerPlugin(ScrollTrigger);
           const context = gsap.context(() => {
-            gsap.from(".course-card", {
+            gsap.from(".service-card", {
               y: 24,
               opacity: 0,
               duration: 0.65,
@@ -55,7 +85,7 @@ export function Courses({
           revert = () => context.revert();
         })
         .catch((error: unknown) => {
-          console.error("Unable to load course animations.", error);
+          console.error("Unable to load service animations.", error);
         });
     });
 
@@ -66,53 +96,87 @@ export function Courses({
     };
   }, []);
 
+  const explorePlatform = () => {
+    if (onExploreAll) {
+      onExploreAll();
+      return;
+    }
+
+    document
+      .getElementById("features")
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <section
       id="courses"
       ref={sectionRef}
-      aria-labelledby="provided-courses-heading"
-      className={`landing-snap-section w-full  ${className}`}
+      aria-labelledby="services-heading"
+      className={`landing-snap-section w-full ${className}`}
     >
-      <div className="mx-auto bg-black px-5 py-5 text-white shadow-2xl sm:px-10 sm:py-15">
-        <div className=" pt-18 flex-col justify-between gap-6 sm:flex lg:flex-row lg:items-start">
-          <h2
-            id="provided-courses-heading"
-            className="text-4xl leading-[1.05] font-normal tracking-tight text-white sm:text-6xl lg:text-7xl"
-          >
-            Our Provided
-            <br />
-            <span className="text-primary">Quality</span> Courses
-          </h2>
-
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
-            <div className="hidden pt-9 sm:block">
-              <GsapButton
-                variant="custom"
-                onClick={onExploreAll ?? (() => router.push("/courses"))}
-                className="group h-16 shrink-0 px-8 text-lg sm:h-24 sm:px-12 sm:text-2xl"
+      <div className="mx-auto flex min-h-screen flex-col justify-center bg-black px-5 py-20 text-white shadow-2xl sm:px-10 sm:py-24">
+        <div className="mx-auto w-full max-w-7xl">
+          <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+            <div className="max-w-3xl">
+              <p className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-primary">
+                SignalDesk platform
+              </p>
+              <h2
+                id="services-heading"
+                className="text-4xl font-normal leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl"
               >
-                <span className="text-lg sm:text-2xl">Explore All</span>
-                <Svg
-                  src="/assets/next.svg"
-                  className="size-6 -rotate-45 text-white transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:size-10"
-                />
-              </GsapButton>
+                One workspace for
+                <br />
+                application reliability
+              </h2>
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/70 sm:text-xl">
+                Combine automated service checks and user-reported issues in a
+                single incident management workflow.
+              </p>
             </div>
+
+            <GsapButton
+              variant="custom"
+              onClick={explorePlatform}
+              className="group h-14 shrink-0 self-start px-7 text-base lg:self-auto"
+            >
+              <span>Explore the platform</span>
+              <ArrowUpRight className="size-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </GsapButton>
           </div>
 
-          
-        </div>
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {DEMO_SERVICES.map(({ name, category, description, icon: Icon, number }) => (
+              <article
+                key={name}
+                className="service-card group flex min-h-[250px] flex-col rounded-2xl border border-white/15 bg-white/[0.04] p-5 transition-colors hover:border-primary/70 hover:bg-white/[0.07] sm:p-6"
+              >
+                <div className="flex items-start justify-between">
+                  <span className="flex size-12 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                    <Icon aria-hidden="true" className="size-6" />
+                  </span>
+                  <span className="font-mono text-xs text-white/40">
+                    {number} / 04
+                  </span>
+                </div>
+                <p className="mt-6 text-xs font-medium uppercase tracking-[0.12em] text-white/45">
+                  {category}
+                </p>
+                <h3 className="mt-2 text-xl font-medium tracking-tight sm:text-2xl">
+                  {name}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-white/65">
+                  {description}
+                </p>
+              </article>
+            ))}
+          </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-0 sm:mt-12 sm:gap-6 md:grid-cols-2 lg:min-h-[64vh] lg:auto-rows-fr xl:grid-cols-4">
-          {courses.map((course) => (
-            <CourseCard
-              key={course.id}
-              course={course}
-              onEnroll={
-                onEnroll ?? (() => router.push(`/courses?course=${course.id}`))
-              }
-            />
-          ))}
+          <p className="mt-6 flex items-center gap-2 text-sm text-white/55">
+            <Activity aria-hidden="true" className="size-4 text-primary" />
+            Start with four demonstration services and register more as your
+            system grows.
+          </p>
         </div>
       </div>
     </section>

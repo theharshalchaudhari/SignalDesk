@@ -11,41 +11,58 @@ export type FaqItem = {
 
 const DEFAULT_FAQS: FaqItem[] = [
   {
-    id: "batches-flexibility",
-    question: "How do flexible batches and live doubt support work?",
+    id: "what-is-signaldesk",
+    question: "What is SignalDesk?",
     paragraphs: [
-      "Morning, evening, and weekend slots are available so you can balance college, office shifts, or exam prep without falling behind.",
-      "Every Session includes recorded lecture access, structured notes, and direct trainer follow-ups.",
+      "SignalDesk is a centralized application monitoring and incident management platform. It brings automated service checks and user-reported issues into one workspace.",
+      "Teams can review service health, investigate problems, and track incidents through resolution.",
     ],
   },
   {
-    id: "courses-offered",
-    question: "Which courses and tracks can I enroll in at Livesignaldesk?",
+    id: "service-monitoring",
+    question: "How will application and service monitoring work?",
     paragraphs: [
-      "We cover practical Web Development, Python, Java, C/C++, AI & Data fundamentals, MS-CIT, Tally Prime with GST, MS Office, DTP, and English/Marathi typing.",
-      "You can start with a single skill track or combine modules depending on your career or business goals.",
+      "Teams register applications and services, then configure a health-check endpoint and monitoring interval. Checks evaluate availability and response performance and build a history for each service.",
+      "Repeated failures or configured performance thresholds can trigger alerts and incident creation.",
     ],
   },
   {
-    id: "certificates-exams",
-    question: "Do I get recognized certificates and mock tests?",
+    id: "incident-detection",
+    question: "How does SignalDesk detect and manage incidents?",
     paragraphs: [
-      "Yes. Tracks include hands-on assignments, timed mock tests, and completion certificates—plus government-approved MS-CIT guidance where applicable.",
+      "Repeated service failures and monitoring threshold violations can create incidents. Related failures are correlated to reduce duplicate incidents, and recovery events are recorded when a service becomes healthy again.",
+      "Teams can assign severity and priority, add investigation notes, and follow incident activity through closure.",
     ],
   },
   {
-    id: "schools-partnerships",
-    question: "Can schools and colleges partner with Livesignaldesk?",
+    id: "user-reports",
+    question: "How are user-reported issues handled?",
     paragraphs: [
-      "Yes. We run lab-backed cohorts, typing readiness programs, and faculty-aligned workshops for schools and campuses across Maharashtra and beyond.",
-      "Use the For Schools or Contact Us links in the header to request a syllabus deck and demo schedule.",
+      "An embeddable issue-reporting interface lets users submit a description and useful context, including the affected application and page URL.",
+      "Reports are reviewed separately from confirmed incidents. Teams can associate related reports with an incident or escalate a verified problem.",
     ],
   },
   {
-    id: "payments-demo",
-    question: "Can I book a free demo class before paying?",
+    id: "incident-lifecycle",
+    question: "What is the incident lifecycle?",
     paragraphs: [
-      "Yes. Book a demo session first to meet the trainers and inspect the project workflow, then complete enrollment through our supported payment channels.",
+      "Incidents follow a structured lifecycle: Open, Acknowledged, Investigating, Mitigating, Resolved, and Closed.",
+      "The activity timeline records investigation, mitigation, and resolution details so teams can understand how an issue was handled.",
+    ],
+  },
+  {
+    id: "initial-demo-services",
+    question: "Which services are included in the initial demonstration?",
+    paragraphs: [
+      "The initial demonstration focuses on a Payment API, Authentication API, E-commerce API, and Notification API.",
+      "These are starting examples, not a platform limit. The registration system is intended to support additional services without changes to the core monitoring architecture.",
+    ],
+  },
+  {
+    id: "project-status",
+    question: "What is the current project status?",
+    paragraphs: [
+      "SignalDesk is in initial development. The current focus is the monitoring workflow, user-reported issue collection, and centralized incident management.",
     ],
   },
 ];
@@ -59,8 +76,8 @@ type FaqProps = {
 };
 
 export function Faq({
-  heading = "Got questions?",
-  subtitle = "We've got answers!",
+  heading = "Frequently asked questions",
+  subtitle = "About SignalDesk",
   items = DEFAULT_FAQS,
   defaultOpenId = DEFAULT_FAQS[0]?.id ?? "",
   className = "",
@@ -75,17 +92,17 @@ export function Faq({
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className={`landing-snap-section relative w-full overflow-x-clip py-20 sm:pt-40 ${className}`}
+      className={`landing-snap-section relative w-full overflow-x-clip py-20 sm:py-28 ${className}`}
     >
       <div className="mx-auto max-w-[90%] px-2 sm:px-4">
         <div className="mx-auto flex w-fit max-w-full flex-col items-center text-center">
           <h2
             id="faq-heading"
-            className="text-4xl font-normal tracking-tight text-foreground sm:whitespace-nowrap sm:text-6xl lg:text-7xl"
+            className="text-4xl font-normal tracking-tight text-foreground sm:text-6xl lg:text-7xl"
           >
             {heading}
           </h2>
-          <p className="mt-2 text-4xl font-normal tracking-tight text-foreground sm:text-6xl lg:text-7xl">
+          <p className="mt-3 text-2xl font-normal tracking-tight text-primary sm:text-4xl lg:text-5xl">
             {subtitle}
           </p>
         </div>
@@ -103,7 +120,7 @@ export function Faq({
                 onFocusCapture={() => selectItem(item.id)}
                 className={`overflow-hidden rounded-2xl border transition-[height,border-color,box-shadow,background-color] duration-300 ease-out ${
                   isOpen
-                    ? "h-[248px] border-primary/75 bg-card shadow-[0_12px_35px_-12px_rgba(59,91,255,0.38)] sm:h-[228px]"
+                    ? "h-[248px] border-primary/75 bg-card shadow-lg sm:h-[228px]"
                     : "h-[76px] border-border/50 bg-card/85 hover:border-primary/45 sm:h-[84px]"
                 }`}
               >
@@ -118,14 +135,14 @@ export function Faq({
                   <span className="truncate">{item.question}</span>
                   <span
                     aria-hidden="true"
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ${
+                    className={`flex size-8 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ${
                       isOpen
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border/60 bg-background/60 text-foreground/80"
                     }`}
                   >
                     <ChevronDown
-                      className={`h-4 w-4 transition-transform duration-200 ${
+                      className={`size-4 transition-transform duration-200 ${
                         isOpen ? "rotate-180" : "rotate-0"
                       }`}
                     />
@@ -136,13 +153,13 @@ export function Faq({
                   id={panelId}
                   role="region"
                   aria-labelledby={buttonId}
-                  className={`h-[172px] overflow-y-auto border-t border-border/30 px-6 pt-4 pb-5 text-sm leading-relaxed text-muted-foreground transition-opacity duration-200 sm:h-[144px] sm:px-8 sm:text-base ${
+                  className={`h-[172px] overflow-y-auto border-t border-border/30 px-6 pb-5 pt-4 text-sm leading-relaxed text-muted-foreground transition-opacity duration-200 sm:h-[144px] sm:px-8 sm:text-base ${
                     isOpen ? "opacity-100" : "pointer-events-none opacity-0"
                   }`}
                 >
                   <div className="space-y-2.5">
-                    {item.paragraphs.map((text, idx) => (
-                      <p key={idx}>{text}</p>
+                    {item.paragraphs.map((text) => (
+                      <p key={text}>{text}</p>
                     ))}
                   </div>
                 </div>

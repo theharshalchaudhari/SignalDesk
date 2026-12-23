@@ -53,6 +53,7 @@ const firebaseLogin: RequestHandler = async (req, res, next): Promise<void> => {
         fullName: decodedToken.name ?? decodedToken.email,
         email: decodedToken.email,
         phone: decodedToken.phone_number ?? null,
+        profileImage: decodedToken.picture ?? null,
       },
     });
   } catch (error: unknown) {
@@ -92,6 +93,7 @@ const getSession: RequestHandler = (req, res): void => {
       fullName: identity.name?.trim() || identity.email || "SignalDesk user",
       email: identity.email ?? null,
       phone: identity.phone ?? null,
+      profileImage: identity.picture ?? null,
     },
   });
 };
