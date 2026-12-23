@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Activity, Gauge, Server, Shield, ChevronDown } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { signaldeskSessionUser } from "@/lib/auth/session";
+import { useAuthSession } from "@/components/auth/AuthProvider";
 
 const navigation: { label: string; href: string; icon: LucideIcon }[] = [
   { label: "Overview", href: "#overview", icon: Gauge },
@@ -13,13 +13,10 @@ const navigation: { label: string; href: string; icon: LucideIcon }[] = [
   { label: "Activity", href: "#activity", icon: Activity },
 ];
 
-export default function DashboardHeader({
-  user,
-}: {
-  user: signaldeskSessionUser | null;
-}) {
+export default function DashboardHeader() {
+  const { sessionUser } = useAuthSession();
   const initials =
-    user?.fullName
+    sessionUser?.fullName
       .trim()
       .split(/\s+/)
       .slice(0, 2)
@@ -30,20 +27,9 @@ export default function DashboardHeader({
     <header className="sticky top-0 z-30 h-[70px] border-b border-border bg-card">
       <div className="mx-auto flex h-full max-w-[1234px] items-center justify-between gap-4 px-4 sm:px-5">
         <Link href="/" aria-label="SignalDesk home" className="flex shrink-0 items-center">
-          <Image
-            src="/Logo.svg"
-            alt="SignalDesk"
-            width={909}
-            height={226}
-            priority
-            className="h-[27px] w-auto object-contain"
-          />
+          <Image src="/Logo.svg" alt="SignalDesk" width={909} height={226} priority className="h-[27px] w-auto object-contain" />
         </Link>
-
-        <nav
-          aria-label="Dashboard navigation"
-          className="hidden items-center gap-0.5 rounded-full border border-border bg-muted/60 p-[3px] md:flex"
-        >
+        <nav aria-label="Dashboard navigation" className="hidden items-center gap-0.5 rounded-full border border-border bg-muted/60 p-[3px] md:flex">
           {navigation.map(({ label, href, icon: Icon }, index) => (
             <a
               key={label}
@@ -60,19 +46,14 @@ export default function DashboardHeader({
             </a>
           ))}
         </nav>
-
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="hidden text-[10px] text-muted-foreground sm:inline">Workspace</span>
           <span className="flex size-[31px] shrink-0 items-center justify-center rounded-full border border-border bg-muted text-[10px] font-semibold text-foreground">
             {initials}
           </span>
           <div className="hidden min-w-0 sm:block">
-            <p className="max-w-[132px] truncate text-[10px] font-medium leading-[15px] text-card-foreground">
-              {user?.fullName || "Checking session"}
-            </p>
-            <p className="max-w-[132px] truncate text-[9px] leading-[13px] text-muted-foreground">
-              {user?.email || " "}
-            </p>
+            <p className="max-w-[132px] truncate text-[10px] font-medium leading-[15px] text-card-foreground">{sessionUser?.fullName || "Checking session"}</p>
+            <p className="max-w-[132px] truncate text-[9px] leading-[13px] text-muted-foreground">{sessionUser?.email || " "}</p>
           </div>
           <ChevronDown size={13} className="hidden shrink-0 text-muted-foreground sm:block" />
         </div>
