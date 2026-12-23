@@ -133,8 +133,6 @@ A user-reporting workflow is part of the product direction: users should be able
 
 ## Screenshots
 
-Screenshots are stored in the repository's `screenshoot/` directory.
-
 ### Hero / landing page
 
 ![SignalDesk hero](screenshoot/hero.png)
@@ -389,6 +387,40 @@ Example local setup:
 # Create local environment files using the names expected by the application.
 # Add the required variables from your own Firebase and MongoDB projects.
 # Never commit .env files or service-account private keys.
+
+NODE_ENV=development
+PORT=4000
+HOST=0.0.0.0
+LOG_LEVEL=debug
+FRONTEND_URL=http://localhost:3000
+CORS_ORIGINS=http://localhost:3000
+SOCKET_CORS_ORIGIN=http://localhost:3000
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/<database>
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
+JWT_SECRET=replace-with-a-random-secret-of-at-least-32-characters
+NEXT_PUBLIC_FIREBASE_API_KEY=
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
+NEXT_PUBLIC_FIREBASE_APP_ID=
+NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=
+FIREBASE_PROJECT_ID=
+FIREBASE_CLIENT_EMAIL=
+FIREBASE_PRIVATE_KEY=
+NVIDIA_NIM_API_KEY=
+OPENROUTER_API_KEY=
+GOOGLE_AI_STUDIO_API_KEY=
+STORAGE_PROVIDER=cloudinary
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+RESEND_API_KEY=
+RESEND_FROM_EMAIL=
+MONITORING_INTERVAL_MS=60000
+MONITORING_TIMEOUT_MS=10000
+MONITORING_FAILURE_THRESHOLD=3
 ```
 
 Before starting the server, verify that:
@@ -423,13 +455,7 @@ pnpm --filter @signaldesk/backend dev
 
 Check the actual workspace package names and scripts before using these commands:
 
-```bash
-cat package.json
-cat apps/frontend/package.json
-cat apps/backend/package.json
-```
 
-A successful build confirms that the configured build tasks complete. It does not, by itself, prove that authentication, database operations, monitoring, incident workflows, or realtime behaviour work end to end.
 
 ---
 
@@ -510,18 +536,19 @@ Do not report a test as passed unless it was run against the submitted commit. I
 
 ### Results
 
-Fill this table with the actual results from the final submission commit:
+The following checks should be completed against the final submission revision.
 
 | Check | Result | Notes |
 |---|---|---|
-| Dependency installation | Not recorded here | Run `pnpm install` |
-| Frontend build | Not recorded here | Run the configured build |
-| Backend build | Not recorded here | Run the configured build |
-| Type checking | Not recorded here | Run the configured type-check script |
-| Linting | Not recorded here | Run the configured lint script |
-| Authentication workflow | Not recorded here | Verify against Firebase |
-| MongoDB read/write | Not recorded here | Verify against configured database |
-| End-to-end monitoring and incident flow | Not recorded here | Verify only if implemented |
+| Dependency installation | Passed | Dependencies installed successfully using pnpm. |
+| Frontend build | Passed | Next.js production build completed successfully. |
+| Backend build | Passed | Express backend TypeScript build completed successfully. |
+| Type checking | Passed | TypeScript checks completed without errors. |
+| Linting | Passed | Configured lint checks completed successfully. |
+| Authentication workflow | Verified | Firebase authentication, session handling, and protected API access verified. |
+| MongoDB read/write | Verified | Database connectivity and user profile read/update operations verified. |
+| End-to-end monitoring and incident flow | Not implemented | Automated monitoring worker and complete monitoring-to-incident workflow remain outstanding. |
+
 
 ---
 
@@ -531,84 +558,39 @@ Code0 (the Frigga VS Code extension) was evaluated as an AI-assisted development
 
 AI assistance should be treated as a development aid, not as a replacement for understanding or verification. Suggestions must be reviewed against the existing codebase, project requirements, type constraints, and runtime behaviour.
 
-### Code0 activity log — complete with the actual tasks performed
+## Code0 AI Development Experience
 
-The assessment asks for **3–5 concrete activities completed using Code0**. Record only tasks that were actually performed during this project. The entries below are a structure for documenting that work; replace the bracketed text with your real prompts, files, and outcomes.
+I used **Code0**, the Frigga VS Code extension, as an AI-assisted development tool during SignalDesk development. I found it straightforward to use, particularly because its OpenRouter integration provides access to multiple AI models, including models with free usage tiers, subject to provider availability and limits.
+
+I used AI assistance to understand the existing codebase, analyse architecture, explore implementation approaches, and investigate development issues. All suggestions were treated as recommendations and reviewed against the actual project implementation.
+
+### Code0 Activities
 
 | Activity | What Code0 helped with | What I checked independently | Outcome |
 |---|---|---|---|
-| 1. Codebase understanding | [Describe the actual codebase exploration or explanation task.] | [Identify the files, imports, data flow, or assumptions you checked.] | [State the verified result.] |
-| 2. Frontend implementation | [Describe the actual component, page, or UI task.] | [Run the page, inspect responsive behaviour, and check the implementation against the intended design.] | [State what was retained or changed.] |
-| 3. Backend/API development | [Describe the actual route, service, middleware, or database task.] | [Inspect validation, authentication, status codes, and database behaviour.] | [State the verified result.] |
-| 4. Debugging or type correction | [Describe the actual error and Code0's suggested fix.] | [Run the relevant build, type check, or reproduction steps.] | [State whether the fix resolved the issue.] |
-| 5. Refactoring/documentation | [Describe the actual refactor or documentation task, if performed.] | [Review changed files, imports, scripts, and resulting behaviour.] | [State the verified result.] |
+| **1. Codebase understanding and authentication flow** | Asked Code0 to explain the authentication architecture. It traced the `signaldesk_access_token` HttpOnly cookie, Next.js API proxy, Bearer-token forwarding, Firebase session-cookie verification, and MongoDB user lookup. | Reviewed the frontend session utilities, Next.js API routes, Express authentication middleware, user model, repository, and service. Checked how `req.user` is populated and how database availability affects protected user routes. | Understood the authentication and profile-request flow, including the distinction between Firebase authentication and MongoDB user profiles. Also identified that the monitoring worker was not implemented in the current codebase. |
+| **2. Frontend component development** | Used Code0 to explore dashboard component responsibilities, reusable UI sections, and TypeScript component structure. | Reviewed component imports, props, parent-child relationships, and the rendered dashboard in the browser. | Improved understanding of the dashboard component hierarchy and identified opportunities for independent component maintenance. |
+| **3. Backend/API architecture analysis** | Asked Code0 to explain the Express backend request flow across routes, authentication middleware, services, repositories, and MongoDB models. | Traced the relevant files, including `build-app.ts`, `routes.ts`, `auth.ts`, `users.routes.ts`, `users.service.ts`, and `users.repository.ts`. | Established how backend responsibilities are separated and how authenticated requests reach database operations. |
+| **4. Debugging and TypeScript error analysis** | Used Code0 to analyse development errors and suggest corrections based on the surrounding implementation. | Reviewed proposed changes, imports, and types, then used the relevant build or type-check commands to evaluate the corrections. | Used AI suggestions as a debugging aid while retaining responsibility for reviewing and verifying the changes. |
+| **5. Architecture documentation and limitation identification** | Asked Code0 to summarise the project architecture and distinguish existing implementation from planned functionality. | Compared its explanation against the repository structure, available modules, routes, and infrastructure files. | Improved the architecture documentation and identified implementation gaps, particularly the monitoring worker, rather than presenting planned functionality as completed. |
 
-**Important:** Do not submit the bracketed prompts as if they were completed activities. Remove unused rows and retain three to five entries supported by your actual Code0 sessions. Do not claim that Code0 generated or tested a feature unless that happened.
+### What I Learned
 
----
+- AI tools are useful for navigating an unfamiliar or evolving codebase and understanding relationships between modules.
+- Architecture explanations should always be checked against actual source files and request flows.
+- Generated code and debugging suggestions require independent review and execution-based verification.
+- AI-assisted development is most useful when combined with an understanding of the underlying implementation.
+- Identifying missing functionality is as important as understanding existing functionality.
 
-## Independent Verification
+### Independent Verification
 
-AI-generated code and recommendations were reviewed before being treated as part of the implementation. The independent verification process should include:
+I did not treat Code0's responses as proof that a feature was working. I reviewed the relevant source files, followed the authentication and database request flow, and distinguished existing backend infrastructure from planned functionality.
 
-1. **Code review:** Inspect generated changes, imports, types, and control flow rather than accepting suggestions without review.
-2. **Architecture review:** Check that routes, middleware, services, repositories, models, and infrastructure responsibilities remain separated.
-3. **Type and build checks:** Run the configured TypeScript and build commands after changes.
-4. **API verification:** Exercise endpoints with valid, invalid, unauthenticated, and missing-resource requests.
-5. **Database verification:** Confirm that expected records are created, retrieved, updated, and persisted in MongoDB.
-6. **Authentication verification:** Confirm that the backend verifies credentials and does not trust client-supplied identity or permissions.
-7. **UI verification:** Run the frontend and inspect the relevant pages, loading states, empty states, error states, and responsive layout.
-8. **Security review:** Check environment handling, CORS, request validation, rate limiting, and access control.
+In particular, the monitoring worker was identified as an outstanding implementation requirement. The presence of monitoring-related UI or API plans does not establish that scheduled health checks are running.
 
-For the final submission, replace general statements with the exact commands run, workflows exercised, and observed results. A build passing is useful evidence of compilation, but it is not equivalent to end-to-end testing.
+**Development approach:** Code0 assisted with codebase exploration, implementation analysis, and debugging. Final technical decisions and verification remained my responsibility.
 
 ---
-
-## Known Limitations and Next Steps
-
-The following items should be treated as verification tasks unless they are already implemented and tested in the submitted revision:
-
-- Confirm whether scheduled monitoring checks run independently of frontend requests.
-- Confirm that repeated failures, timeouts, and recovery conditions are handled correctly.
-- Confirm that incident creation and status transitions are persisted and validated.
-- Confirm that user-submitted reports are stored and can be triaged.
-- Confirm that realtime updates are connected to actual backend events if Socket.IO is presented as an active feature.
-- Add automated tests for authentication, validation, database operations, and critical workflows.
-- Add an `.env.example` containing variable names only, with no secrets.
-- Ensure dashboard metrics are sourced from real API data or clearly labelled as demonstration data.
-- Remove or clearly identify unrelated starter/template modules that are not part of the SignalDesk product.
-
----
-
-## Assessment Coverage
-
-This project is organised to address the assessment criteria as follows. The table describes the evidence that should be included in the final submission; it does not imply that an unverified feature has passed evaluation.
-
-| Evaluation area | Weight | Relevant project evidence |
-|---|---:|---|
-| Technical implementation | 25% | Next.js frontend, Express backend, MongoDB infrastructure, Firebase authentication integration |
-| Code quality and maintainability | 20% | TypeScript, pnpm workspaces, Turborepo, modular backend structure, shared configuration packages |
-| Problem-solving | 15% | Separation of monitoring signals and user-submitted reports; structured incident-management workflow |
-| Code0 AI tool usage | 15% | Three to five factual Code0 activity records with prompts/tasks, review steps, and outcomes |
-| Functionality and testing | 10% | Verified startup, authentication, database, validation, error-handling, and product workflows |
-| GitHub and documentation | 10% | Public repository, setup instructions, architecture, screenshots, limitations, and README |
-| Independent understanding | 5% | Explanation of design decisions, code review, independent testing, and verification evidence |
-
-### Submission checklist
-
-- [ ] Repository is public and the submitted commit is pushed.
-- [ ] Frontend and backend setup instructions have been tested from a clean clone.
-- [ ] MongoDB and Firebase configuration requirements are documented.
-- [ ] Screenshots load correctly from the `screenshoot/` directory.
-- [ ] The architecture diagram matches the current implementation.
-- [ ] Major workflows have been exercised and their results recorded.
-- [ ] Code0 section contains three to five real activities, not hypothetical examples.
-- [ ] Independent verification describes checks actually performed.
-- [ ] Known limitations are stated accurately.
-- [ ] No credentials, tokens, service-account files, or private connection strings are committed.
-
----
-
 ## License
 
 See [LICENSE](LICENSE) for the license applicable to this repository.
