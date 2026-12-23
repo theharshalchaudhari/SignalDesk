@@ -1,5 +1,6 @@
 
 import { Router, type Express } from "express";
+import { authRoutes } from "../modules/auth/auth.routes.js";
 
 export function registerRoutes(app: Express): void {
   const apiRouter = Router();
@@ -8,8 +9,7 @@ export function registerRoutes(app: Express): void {
   app.use("/api/v1", apiRouter);
 
   // Authentication
-  const authRouter = Router();
-  apiRouter.use("/auth", authRouter);
+  apiRouter.use("/auth", authRoutes);
 
   // Users
   const usersRouter = Router();

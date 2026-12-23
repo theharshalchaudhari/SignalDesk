@@ -7,6 +7,7 @@ import pino from "pino";
 import { pinoHttp } from "pino-http";
 
 import { env, corsOrigins } from "../config/env.js";
+import { registerRoutes } from "./routes.js";
 
 const logger = pino({
   level: env.NODE_ENV === "development" ? "debug" : "info",
@@ -56,6 +57,8 @@ export function buildApp(): Express {
       },
     }),
   );
+
+  registerRoutes(app);
 
   // Health check
   app.get("/health", (_req, res) => {

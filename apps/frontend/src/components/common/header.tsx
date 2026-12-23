@@ -1,16 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { ThemeToggle } from "../layout/ThemeToggle";
-import {
-  clearFirebaseClientSession,
-  signInWithGoogleSession,
-} from "@signaldesk/auth-web/firebase";
-import { readSessionUser, type signaldeskSessionUser } from "@/lib/auth/session";
+import { signInWithGoogleSession } from "@signaldesk/auth-web/firebase";
+import { useAuthSession } from "@/components/auth/AuthProvider";
+import { readSessionUser } from "@/lib/auth/session";
 
 const navigationItems = [
   { href: "/#overview", label: "Overview" },
@@ -20,119 +18,14 @@ const navigationItems = [
 
 export default function Header() {
   const router = useRouter();
-  const pathname = usePathname();
+  const { sessionUser, sessionChecked, refreshSession } = useAuthSession();
   const navRef = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [sessionUser, setSessionUser] = useState<signaldeskSessionUser | null>(
-    null,
-  );
-  const [sessionChecked, setSessionChecked] = useState(false);
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [isAccessingDashboard, setIsAccessingDashboard] = useState(false);
-  const sessionCheckPromise = useRef<Promise<signaldeskSessionUser | null> | null>(
-    null,
-  );
   const lastScroll = useRef(0);
   const isDesktop = useRef(false);
-
-  const checkSession = useCallback(async () => {
-    const response = await fetch("/api/auth/session", {
-      credentials: "same-origin",
-      cache: "no-store",
-    });
-    if (response.status === 401) {
-      setSessionUser(null);
-      await clearFirebaseClientSession();
-      return null;
-    }
-    if (!response.ok) {
-      throw new Error("Unable to check your sign-in status. Please try again.");
-    }
-
-    const payload: unknown = await response.json().catch(() => null);
-    const user = readSessionUser(payload);
-    if (!user)
-      throw new Error("The session service returned an invalid profile.");
-    setSessionUser(user);
-    return user;
-  }, []);
-
-  const refreshSession = useCallback(() => {
-    setSessionChecked(false);
-    const pending = checkSession();
-    sessionCheckPromise.current = pending;
-    void pending
-      .catch((error: unknown) => {
-        console.error("Unable to check the signaldesk session.", error);
-      })
-      .finally(() => setSessionChecked(true));
-    return pending;
-  }, [checkSession]);
-
-  useEffect(() => {
-    const isExpiredSessionRedirect =
-      window.location.pathname === "/login" &&
-      new URLSearchParams(window.location.search).get("sessionExpired") === "1";
-    if (!isExpiredSessionRedirect) refreshSession();
-
-    const handleSessionUpdated = (event: Event) => {
-      const user =
-        event instanceof CustomEvent ? readSessionUser(event.detail) : null;
-      if (user) {
-        setSessionUser(user);
-        setSessionChecked(true);
-      } else {
-        refreshSession();
-      }
-    };
-    window.addEventListener("signaldesk:session-updated", handleSessionUpdated);
-    const handleSessionInvalidated = () => {
-      setSessionUser(null);
-      setSessionChecked(true);
-      if (window.location.pathname.startsWith("/dashboard")) {
-        router.replace("/login?next=%2Fdashboard");
-      }
-    };
-    window.addEventListener(
-      "signaldesk:session-invalidated",
-      handleSessionInvalidated,
-    );
-    return () => {
-      window.removeEventListener(
-        "signaldesk:session-updated",
-        handleSessionUpdated,
-      );
-      window.removeEventListener(
-        "signaldesk:session-invalidated",
-        handleSessionInvalidated,
-      );
-    };
-  }, [refreshSession, router]);
-
-  useEffect(() => {
-    if (
-      pathname !== "/login" ||
-      new URLSearchParams(window.location.search).get("sessionExpired") !== "1"
-    ) {
-      return;
-    }
-
-    const url = new URL(window.location.href);
-    url.searchParams.delete("sessionExpired");
-    window.history.replaceState(window.history.state, "", url);
-    void fetch("/api/auth/session", {
-      credentials: "same-origin",
-      cache: "no-store",
-    })
-      .catch((error: unknown) => {
-        console.error("Unable to clear the expired signaldesk session.", error);
-      })
-      .finally(() => clearFirebaseClientSession())
-      .catch((error: unknown) => {
-        console.error("Unable to clear Firebase client credentials.", error);
-      });
-  }, [pathname]);
 
   useEffect(() => {
     const desktopQuery = window.matchMedia("(min-width: 48rem)");
@@ -154,10 +47,9 @@ export default function Header() {
     try {
       let user = sessionUser;
       if (!sessionChecked) {
-        user = await (sessionCheckPromise.current ?? refreshSession());
+        user = await refreshSession();
       }
       if (user) {
-        setSessionUser(user);
         router.push("/dashboard");
         return;
       }
@@ -166,7 +58,6 @@ export default function Header() {
       const signedInUser = readSessionUser(result);
       if (!signedInUser)
         throw new Error("The sign-in service returned an invalid profile.");
-      setSessionUser(signedInUser);
       router.push("/dashboard");
     } catch (error) {
       setSessionError(

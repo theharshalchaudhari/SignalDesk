@@ -7,7 +7,8 @@ import {
   clearFirebaseClientSession,
   signInWithGoogleSession,
 } from "@signaldesk/auth-web/firebase";
-import { readSessionUser, type signaldeskSessionUser } from "@/lib/auth/session";
+import { useAuthSession } from "@/components/auth/AuthProvider";
+import { readSessionUser } from "@/lib/auth/session";
 
 const COURSE_ART = {
   "python-dev": Braces,
@@ -52,10 +53,7 @@ function readEnrollmentIds(value: unknown): string[] {
 }
 
 export default function CourseCatalog() {
-  const [sessionUser, setSessionUser] = useState<signaldeskSessionUser | null>(
-    null,
-  );
-  const [sessionChecked, setSessionChecked] = useState(false);
+  const { sessionUser, sessionChecked } = useAuthSession();
   const [enrolledCourseIds, setEnrolledCourseIds] = useState<Set<string>>(
     new Set(),
   );
@@ -65,45 +63,24 @@ export default function CourseCatalog() {
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const sessionUserId = sessionUser?.id;
 
   useEffect(() => {
-    let cancelled = false;
-    const handleSessionInvalidated = () => {
-      setSessionUser(null);
+    if (!sessionChecked) return;
+    if (!sessionUserId) {
       setEnrolledCourseIds(new Set());
-    };
-    window.addEventListener(
-      "signaldesk:session-invalidated",
-      handleSessionInvalidated,
-    );
+      return;
+    }
 
+    let cancelled = false;
     void (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session", {
-          credentials: "same-origin",
-          cache: "no-store",
-        });
-        if (sessionResponse.status === 401) {
-          await clearFirebaseClientSession();
-          return;
-        }
-        if (!sessionResponse.ok) {
-          throw new Error("Unable to check your sign-in status.");
-        }
-
-        const user = readSessionUser(await responseJson(sessionResponse));
-        if (!user) {
-          throw new Error("The session service returned an invalid profile.");
-        }
-        if (!cancelled) setSessionUser(user);
-
         const enrollmentResponse = await fetch("/api/enrollments", {
           credentials: "same-origin",
           cache: "no-store",
         });
         if (enrollmentResponse.status === 401) {
           await clearFirebaseClientSession();
-          if (!cancelled) setSessionUser(null);
           return;
         }
         if (!enrollmentResponse.ok) {
@@ -122,19 +99,13 @@ export default function CourseCatalog() {
               : "Unable to check your sign-in status.",
           );
         }
-      } finally {
-        if (!cancelled) setSessionChecked(true);
       }
     })();
 
     return () => {
       cancelled = true;
-      window.removeEventListener(
-        "signaldesk:session-invalidated",
-        handleSessionInvalidated,
-      );
     };
-  }, []);
+  }, [sessionChecked, sessionUserId]);
 
   const beginEnrollment = async (course: CourseItem) => {
     if (!sessionChecked || enrollingCourseId || isSigningIn) return;
@@ -151,7 +122,6 @@ export default function CourseCatalog() {
         if (!user) {
           throw new Error("The sign-in service returned an invalid profile.");
         }
-        setSessionUser(user);
       }
 
       setIsSigningIn(false);
@@ -166,7 +136,6 @@ export default function CourseCatalog() {
       const payload = await responseJson(response);
 
       if (response.status === 401) {
-        setSessionUser(null);
         await clearFirebaseClientSession();
         throw new Error("Your session expired. Please sign in again.");
       }

@@ -20,6 +20,6 @@ Authenticated API requests also verify that the linked Firebase account still ex
 
 Google sign-in also links an existing signaldesk account when the Google token proves ownership of the same verified email and that account has no Firebase UID yet. If its old Firebase UID was deleted, a fresh verified Google sign-in can replace that stale UID and revoke the account's old signaldesk sessions. Accounts linked to an active Firebase UID are not reassigned.
 
-On the first successful Firebase sign-in, users with an email are added to the Firestore `earlyAccess` waitlist using their normalized email as the document ID. New entries have `enabled: false`; set the boolean field to `true` to grant access. Existing documents keyed by Firebase UID remain supported and take precedence. Missing or disabled entries keep the signed-in user on the unavailable message.
+The dashboard is available to every signed-in user and no longer checks the Firestore `earlyAccess` waitlist. The waitlist does not control dashboard access.
 
 The database migration at `infrastructure/migrations/202612040001_signaldesk_content.sql` must also be applied before the signaldesk API can serve published content.

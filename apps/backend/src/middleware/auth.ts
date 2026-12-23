@@ -14,6 +14,7 @@ export interface AuthenticatedUser {
   emailVerified: boolean;
   name?: string;
   picture?: string;
+  phone?: string;
 }
 
 declare global {
@@ -47,9 +48,9 @@ export const authenticate: RequestHandler = async (
       return;
     }
 
-    const idToken = authorization.slice(7).trim();
+    const sessionCookie = authorization.slice(7).trim();
 
-    if (!idToken) {
+    if (!sessionCookie) {
       unauthorized(
         res,
         "UNAUTHORIZED",
@@ -68,7 +69,10 @@ export const authenticate: RequestHandler = async (
       return;
     }
 
-    const decodedToken = await firebaseAuth.verifyIdToken(idToken);
+    const decodedToken = await firebaseAuth.verifySessionCookie(
+      sessionCookie,
+      true,
+    );
 
     req.user = {
       uid: decodedToken.uid,
@@ -81,6 +85,9 @@ export const authenticate: RequestHandler = async (
         : {}),
       ...(decodedToken.picture
         ? { picture: decodedToken.picture }
+        : {}),
+      ...(decodedToken.phone_number
+        ? { phone: decodedToken.phone_number }
         : {}),
     };
 

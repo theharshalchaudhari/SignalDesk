@@ -5,8 +5,8 @@ import "./globals.css";
 import SmoothScrolling from "../components/layout/SmoothScrolling";
 import Checks from "@/components/layout/Checks";
 import ThemeInit from "@/components/layout/ThemeInit";
-import Header from "@/components/common/header";
-import Footer from "@/components/layout/Footer";
+import { AuthProvider } from "@/components/auth/AuthProvider";
+import SiteChrome from "@/components/layout/SiteChrome";
 import { SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -66,11 +66,11 @@ export default function SignalDeskLayout({
     <html lang="en" suppressHydrationWarning>
       <body>
         <ThemeInit />
-        <SmoothScrolling>
-          <Header />
-          {children}
-          <Footer />
-        </SmoothScrolling>
+        <AuthProvider>
+          <SmoothScrolling>
+            <SiteChrome>{children}</SiteChrome>
+          </SmoothScrolling>
+        </AuthProvider>
       </body>
     </html>
   );
