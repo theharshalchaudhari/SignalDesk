@@ -215,7 +215,7 @@ export default function DashboardOverview() {
 
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="hidden text-[10px] text-muted-foreground sm:inline">Workspace</span>
-            <span className="flex size-[31px] shrink-0 items-center justify-center rounded-full border border-[#484653] bg-muted text-[10px] font-semibold text-foreground">
+            <span className="flex size-[31px] shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-muted text-[10px] font-semibold text-foreground">
               {initials}
             </span>
             <div className="hidden min-w-0 sm:block">
@@ -248,7 +248,7 @@ export default function DashboardOverview() {
           </div>
 
           <div className="flex items-center gap-1.5 pb-[1px]">
-            <span className="inline-flex h-[30px] items-center gap-[7px] rounded-full border border-border bg-muted/60 px-[11px] text-[10px] text-[#aaa7b8]">
+            <span className="inline-flex h-[30px] items-center gap-[7px] rounded-full border border-border bg-muted/60 px-[11px] text-[10px] text-[var(--muted-foreground)]">
               <span
                 className={`size-[7px] rounded-full ${
                   sessionStatus === "authenticated"
@@ -265,7 +265,7 @@ export default function DashboardOverview() {
               onClick={() => void loadSession()}
               disabled={refreshing || sessionStatus === "checking"}
               aria-label="Refresh session"
-              className="flex size-[32px] items-center justify-center rounded-full border border-border bg-muted/60 text-[#aaa7b8] transition-colors hover:text-white disabled:cursor-wait disabled:opacity-50"
+              className="flex size-[32px] items-center justify-center rounded-full border border-border bg-muted/60 text-[var(--muted-foreground)] transition-colors hover:text-white disabled:cursor-wait disabled:opacity-50"
             >
               <RefreshCw size={13} className={refreshing ? "animate-spin" : ""} />
             </button>
