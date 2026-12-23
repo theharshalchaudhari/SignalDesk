@@ -213,15 +213,15 @@ export function Features({
           <div
             role="group"
             aria-label="Monitoring and incident workflow preview"
-            className="hidden min-h-[300px] flex-col items-center justify-center lg:flex"
+            className="hidden flex-col items-center justify-center lg:flex"
           >
-            <div className="w-full max-w-[260px] rounded-3xl border border-border bg-card p-5 shadow-xl">
+            <div className="w-full rounded-3xl border border-border bg-card p-5 shadow-xl">
               <div className="flex items-center gap-3 border-b border-border pb-4">
                 <span className="flex size-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
                   <span className="size-3 rounded-full bg-primary" />
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-card-foreground">
+                  <p className="text-xl font-semibold text-card-foreground">
                     SignalDesk workflow
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">

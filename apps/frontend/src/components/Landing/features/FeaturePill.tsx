@@ -33,7 +33,7 @@ export function FeaturePill({
       className={`${sideClass} will-change-transform ${offsetClass}`}
     >
       <div
-        className={`feature-pill-float rounded-full bg-white px-8 py-5 text-base font-normal text-black shadow-sm sm:px-11 sm:py-11 sm:text-3xl ${className}`}
+        className={`feature-pill-float rounded-full bg-white px-8 py-5 text-base font-normal text-black shadow-sm sm:px-11 sm:py-7 sm:text-3xl ${className}`}
       >
         {label}
       </div>
