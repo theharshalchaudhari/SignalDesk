@@ -1,0 +1,13 @@
+{
+  "name": "@signaldesk/eslint-config",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./base.js",
+  "dependencies": {
+    "eslint": "catalog:",
+    "eslint-config-prettier": "catalog:"
+  },
+  "peerDependencies": {
+    "eslint": "catalog:"
+  }
+}

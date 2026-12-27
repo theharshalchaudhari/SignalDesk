@@ -1,0 +1,27 @@
+
+{
+  "name": "signaldesk",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "start": "turbo run start",
+    "lint": "turbo run lint",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "check-types": "turbo run check-types",
+    "clean": "node tools/clear_unwanted/script.cjs",
+    "remove_comments": "node tools/remove_comments/remove_comments.cjs"
+  },
+  "devDependencies": {
+    "prettier": "catalog:",
+    "prettier-plugin-tailwindcss-canonical-classes": "^0.1.6",
+    "turbo": "catalog:",
+    "typescript": "catalog:",
+    "web-tree-sitter": "catalog:",
+    "tree-sitter-wasms": "catalog:"
+  },
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=26 <27"
+  }
+}

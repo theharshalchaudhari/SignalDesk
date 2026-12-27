@@ -1,0 +1,20 @@
+{
+  "name": "@signaldesk/auth-web",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./firebase": {
+      "types": "./src/firebase.ts",
+      "import": "./src/firebase.ts",
+      "default": "./src/firebase.ts"
+    },
+    "./server": {
+      "types": "./src/server.ts",
+      "import": "./src/server.ts",
+      "default": "./src/server.ts"
+    }
+  },
+  "dependencies": {
+    "firebase": "catalog:"
+  }
+}
