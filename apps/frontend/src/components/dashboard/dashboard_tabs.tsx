@@ -2,7 +2,9 @@
 
 import type { DashboardTab } from "./dashboard_header";
 import type { IncidentFrequencyPoint } from "./overview/section2/Incident_Frequency";
+import type { MonitoredEndpoint } from "./endpoint/EndpointManager";
 
+import EndpointManager from "./endpoint/EndpointManager";
 import AssistantPanel from "./overview/section3/Ai_Chat_Card";
 import TeamPreview from "./teams";
 import ActiveIncidents from "./overview/section3/Active_Incidents";
@@ -15,11 +17,17 @@ import SecurityInsights from "./overview/section2/Security_Insights";
 interface DashboardTabsProps {
   activeTab?: DashboardTab;
   incidentFrequencyData?: IncidentFrequencyPoint[];
+  projectId: string;
+  endpoints: MonitoredEndpoint[];
+  onEndpointsChange: (endpoints: MonitoredEndpoint[]) => void;
 }
 
 export default function DashboardTabs({
   activeTab = "overview",
   incidentFrequencyData = [],
+  projectId,
+  endpoints,
+  onEndpointsChange,
 }: DashboardTabsProps) {
   switch (activeTab) {
     case "overview":
@@ -39,6 +47,15 @@ export default function DashboardTabs({
             <AssistantPanel />
           </div>
         </div>
+      );
+
+    case "endpoints":
+      return (
+        <EndpointManager
+          projectId={projectId}
+          endpoints={endpoints}
+          onEndpointsChange={onEndpointsChange}
+        />
       );
 
     case "incidents":

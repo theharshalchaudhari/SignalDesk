@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from "next/image";
@@ -12,6 +11,7 @@ import {
   Server,
   Shield,
   Users,
+  Waypoints,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useAuthSession } from "@/components/auth/AuthProvider";
@@ -19,6 +19,7 @@ import { ThemeToggle } from "../layout/ThemeToggle";
 
 export type DashboardTab =
   | "overview"
+  | "endpoints"
   | "incidents"
   | "metrics"
   | "history"
@@ -35,6 +36,7 @@ const navigation: {
   icon: LucideIcon;
 }[] = [
   { label: "Overview", value: "overview", icon: Gauge },
+  { label: "Endpoints", value: "endpoints", icon: Waypoints },
   { label: "Incidents", value: "incidents", icon: Shield },
   { label: "Metrics", value: "metrics", icon: Activity },
   { label: "History", value: "history", icon: Server },
@@ -89,7 +91,7 @@ export default function DashboardHeader({
         </div>
 
         <nav
-          aria-label="Dashboard sections"
+          aria-label="Project sections"
           role="tablist"
           className="flex items-center gap-1 rounded-full border border-border bg-card/70 p-1"
         >
