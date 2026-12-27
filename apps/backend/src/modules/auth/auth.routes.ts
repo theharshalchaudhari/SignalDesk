@@ -33,11 +33,12 @@ const firebaseLogin: RequestHandler = async (req, res, next): Promise<void> => {
       return;
     }
 
+    const displayName = decodedToken.name?.trim();
     const user = await usersService.upsertFromFirebase({
       firebaseUid: decodedToken.uid,
       email: decodedToken.email,
       phone: decodedToken.phone_number ?? null,
-      fullName: decodedToken.name?.trim() || decodedToken.email,
+      fullName: displayName && displayName.length >= 2 ? displayName : decodedToken.email,
       profileImage: decodedToken.picture ?? null,
     });
 
@@ -62,11 +63,14 @@ const getSession: RequestHandler = async (req, res, next): Promise<void> => {
       res.status(401).json({ success: false, error: "UNAUTHENTICATED", message: "Authentication required." });
       return;
     }
-    const user = await usersService.getProfile(req.user.uid);
-    if (!user) {
-      res.status(404).json({ success: false, error: "USER_NOT_FOUND", message: "User profile is not provisioned." });
-      return;
-    }
+    const email = req.user.email ?? null;
+    const user = await usersService.upsertFromFirebase({
+      firebaseUid: req.user.uid,
+      email,
+      phone: req.user.phone ?? null,
+      fullName: req.user.name?.trim() || email || "SignalDesk user",
+      profileImage: req.user.picture ?? null,
+    });
     res.status(200).json({ success: true, user });
   } catch (error) {
     next(error);
