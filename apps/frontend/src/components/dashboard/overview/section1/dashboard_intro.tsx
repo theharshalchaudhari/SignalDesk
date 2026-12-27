@@ -5,7 +5,9 @@ import {
   ArrowUpRight,
   CircleAlert,
 } from "lucide-react";
-import { useAuthSession } from "@/components/auth/AuthProvider";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+
 
 const usage = [
   { label: "On-call shifts", value: 20, color: "bg-primary" },
@@ -31,16 +33,21 @@ export default function DashboardIntro({
 }: DashboardIntroProps) {
 
   return (
-    <section className="mt-1 grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-end">
-      <div>
+    <section className=" grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-end">
+      <div> 
+        <div className="flex items-center gap-3">
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center gap-2 text-sm text-muted-foreground bg-muted p-3 rounded-full transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" />
+        </Link>
+
         <h1 className="text-3xl font-normal leading-tight tracking-tight text-foreground sm:text-4xl">
-          {projectName}
-        </h1>
-        {projectDescription && (
-          <p className="mt-1 text-sm text-muted-foreground">
-            {projectDescription}
-          </p>
-        )}
+          Project : <span className="text-primary">{projectName}</span>
+          </h1>
+        </div>
+
 
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-2">
           {usage.map((item) => (

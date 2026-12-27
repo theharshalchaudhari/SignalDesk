@@ -53,45 +53,13 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
         onTabChange={setActiveTab}
         showProjectNavigation
       />
-      <div className="mx-auto w-full px-4 pb-10 pt-5 sm:px-6 lg:px-8">
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" />
-          All projects
-        </Link>
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
 
         {loading ? (
-          <div className="mt-5 space-y-4">
-            <div className="h-8 w-64 animate-pulse rounded-lg bg-muted" />
-            <div className="h-36 animate-pulse rounded-xl bg-muted" />
-          </div>
-        ) : error && !project ? (
-          <div className="mt-5 rounded-xl border border-border bg-card p-6">
-            <p className="text-sm text-destructive">{error}</p>
-            <button
-              type="button"
-              onClick={() => void loadProject()}
-              className="mt-3 text-sm text-primary"
-            >
-              Try again
-            </button>
+          <div className="">
           </div>
         ) : project ? (
           <>
-            <div className="mt-4 flex justify-end">
-              <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted-foreground">
-                <ShieldCheck className="size-4 text-emerald-500" />
-                Project API key: {project.apiKeyPrefix}...
-              </div>
-            </div>
-
-            {error && (
-              <p role="alert" className="mt-4 text-sm text-destructive">
-                {error}
-              </p>
-            )}
 
             <div className="mt-6">
               <DashboardTabs
