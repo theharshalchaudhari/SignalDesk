@@ -19,7 +19,8 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "svg-path-properties": "catalog:",
-    "lucide-react": "catalog:"
+    "lucide-react": "catalog:",
+    "recharts": "catalog:"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "catalog:",

@@ -43,7 +43,7 @@ export default function DashboardIntro() {
     sessionUser?.fullName?.trim().split(/\s+/)[0] || "there";
 
   return (
-    <section className="mt-5 grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-end">
+    <section className="mt-1 grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-end">
       <div>
         <h1 className="text-3xl font-normal leading-tight tracking-tight text-foreground sm:text-4xl">
           Welcome in,{" "}

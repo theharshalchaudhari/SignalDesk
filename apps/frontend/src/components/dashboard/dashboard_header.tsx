@@ -60,10 +60,8 @@ export default function DashboardHeader({
     Boolean(sessionUser?.profileImage) && !profileImageError;
 
   return (
-    <header className="sticky top-0 z-30 h-20 border-b border-border bg-background">
-      <div className="flex h-full w-full items-center gap-6 px-4 sm:px-6 lg:px-8">
-
-        {/* Brand */}
+    <header className="sticky top-0 z-30 h-20 bg-background">
+      <div className="flex h-full w-full items-center gap-2 px-4 sm:px-6 lg:px-8">
         <Link
           href="/dashboard"
           aria-label="SignalDesk dashboard"
@@ -79,11 +77,21 @@ export default function DashboardHeader({
           />
         </Link>
 
-        {/* Dashboard tabs */}
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            aria-label="Search"
+            title="Search"
+            className="flex size-12 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <Search className="size-5" strokeWidth={1.7} />
+          </button>
+        </div>
+
         <nav
           aria-label="Dashboard sections"
           role="tablist"
-          className="ml-auto flex items-center gap-1 rounded-full border border-border bg-card/70 p-1"
+          className="flex items-center gap-1 rounded-full border border-border bg-card/70 p-1"
         >
           {navigation.map(({ label, value, icon: Icon }) => {
             const active = activeTab === value;
@@ -108,18 +116,7 @@ export default function DashboardHeader({
           })}
         </nav>
 
-        {/* Search, notifications and profile */}
         <div className="flex shrink-0 items-center gap-2">
-
-          <button
-            type="button"
-            aria-label="Search"
-            title="Search"
-            className="flex size-12 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <Search className="size-5" strokeWidth={1.7} />
-          </button>
-
           <button
             type="button"
             aria-label="Notifications"
@@ -128,6 +125,7 @@ export default function DashboardHeader({
           >
             <Bell className="size-5" strokeWidth={1.7} />
           </button>
+
           <ThemeToggle />
 
           <div
