@@ -1,39 +1,14 @@
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { proxyAuthenticatedRequest, readJsonBody } from "@/lib/server/backend-proxy";
 
 export const runtime = "nodejs";
 
-function backendUrl(path: string) {
-  const base = process.env.signaldesk_API_URL?.trim();
-  if (!base) throw new Error("SignalDesk API URL is not configured.");
-  return new URL(path, base.endsWith("/") ? base : `${base}/`);
+export async function GET(request: NextRequest) {
+  return proxyAuthenticatedRequest(request, "/api/v1/projects", "GET");
 }
 
-async function proxy(request: NextRequest, method: "GET" | "POST") {
-  const token = request.cookies.get("signaldesk_access_token")?.value;
-  if (!token) return NextResponse.json({ error: "UNAUTHENTICATED" }, { status: 401 });
-
-  try {
-    const response = await fetch(backendUrl("api/v1/projects"), {
-      method,
-      headers: {
-        Authorization: `Bearer ${token}`,
-        ...(method === "POST" ? { "Content-Type": "application/json" } : {}),
-      },
-      ...(method === "POST" ? { body: await request.text() } : {}),
-      cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
-    });
-    const payload = await response.json().catch(() => ({ error: "INVALID_BACKEND_RESPONSE" }));
-    return NextResponse.json(payload, { status: response.status });
-  } catch {
-    return NextResponse.json({ error: "PROJECT_SERVICE_UNAVAILABLE" }, { status: 502 });
-  }
-}
-
-export function GET(request: NextRequest) {
-  return proxy(request, "GET");
-}
-
-export function POST(request: NextRequest) {
-  return proxy(request, "POST");
+export async function POST(request: NextRequest) {
+  const body = await readJsonBody(request);
+  if (body instanceof Response) return body;
+  return proxyAuthenticatedRequest(request, "/api/v1/projects", "POST", body);
 }
