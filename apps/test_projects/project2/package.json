@@ -1,0 +1,9 @@
+{
+  "name": "@signaldesk/test-project2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch server.mjs",
+    "start": "node server.mjs"
+  }
+}
