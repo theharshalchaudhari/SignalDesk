@@ -48,7 +48,11 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
 
   return (
     <main className="min-h-dvh text-foreground">
-      <DashboardHeader activeTab={activeTab} onTabChange={setActiveTab} />
+      <DashboardHeader
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        showProjectNavigation
+      />
       <div className="mx-auto w-full px-4 pb-10 pt-5 sm:px-6 lg:px-8">
         <Link
           href="/dashboard"

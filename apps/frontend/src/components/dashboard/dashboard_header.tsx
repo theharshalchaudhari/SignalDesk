@@ -28,6 +28,7 @@ export type DashboardTab =
 interface DashboardHeaderProps {
   activeTab: DashboardTab;
   onTabChange: (tab: DashboardTab) => void;
+  showProjectNavigation?: boolean;
 }
 
 const navigation: {
@@ -46,6 +47,7 @@ const navigation: {
 export default function DashboardHeader({
   activeTab,
   onTabChange,
+  showProjectNavigation = false,
 }: DashboardHeaderProps) {
   const { sessionUser } = useAuthSession();
   const [profileImageError, setProfileImageError] = useState(false);
@@ -90,6 +92,7 @@ export default function DashboardHeader({
           </button>
         </div>
 
+        {showProjectNavigation && (
         <nav
           aria-label="Project sections"
           role="tablist"
@@ -117,6 +120,7 @@ export default function DashboardHeader({
             );
           })}
         </nav>
+        )}
 
         <div className="flex shrink-0 items-center gap-2">
           <button
