@@ -1,19 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import DashboardHeader, { type DashboardTab } from "./dashboard_header";
-import DashboardTabs from "./dashboard_tabs";
+import DashboardHeader from "./dashboard_header";
 import ProjectWorkspace from "./ProjectWorkspace";
 
 export default function DashboardOverview() {
-  const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
-
   return (
-    <main className="min-h-dvh text-white">
-      <DashboardHeader activeTab={activeTab} onTabChange={setActiveTab} />
-      <div className="mx-auto w-full px-4 pb-8 pt-1 sm:px-6 lg:px-7">
+    <main className="min-h-dvh text-foreground">
+      <DashboardHeader activeTab="overview" onTabChange={() => undefined} />
+      <div className="mx-auto w-full max-w-[1600px] px-4 pb-10 pt-5 sm:px-6 lg:px-8">
         <ProjectWorkspace />
-        <DashboardTabs activeTab={activeTab} />
       </div>
     </main>
   );

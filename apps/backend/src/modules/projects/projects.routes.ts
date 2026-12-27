@@ -55,6 +55,21 @@ const listProjects: RequestHandler = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
+const getProject: RequestHandler = async (req, res, next) => {
+  try {
+    const project = await ProjectModel.findOne({
+      _id: req.params.projectId,
+      ownerUid: req.user!.uid,
+    }).select("name description apiKeyPrefix endpoints createdAt updatedAt").lean().exec();
+
+    if (!project) {
+      res.status(404).json({ error: "PROJECT_NOT_FOUND", message: "Project was not found." });
+      return;
+    }
+    res.json({ project });
+  } catch (error) { next(error); }
+};
+
 const createProject: RequestHandler = async (req, res, next) => {
   try {
     const parsed = createProjectSchema.safeParse(req.body);
@@ -170,6 +185,7 @@ export const projectApiKeyAuth: RequestHandler = (req, res, next) => {
 
 projectsRoutes.get("/", authenticate, listProjects);
 projectsRoutes.post("/", authenticate, createProject);
+projectsRoutes.get("/:projectId", authenticate, getProject);
 projectsRoutes.post("/:projectId/endpoints", authenticate, addEndpoint);
 projectsRoutes.post("/:projectId/rotate-key", authenticate, rotateApiKey);
 projectsRoutes.post("/ingest/status", projectApiKeyAuth, ingestStatus);
