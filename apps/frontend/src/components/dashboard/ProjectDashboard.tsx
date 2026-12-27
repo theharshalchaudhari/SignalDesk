@@ -80,15 +80,7 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
           </div>
         ) : project ? (
           <>
-            <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                  {project.name}
-                </h1>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {project.description || "Application monitoring project"}
-                </p>
-              </div>
+            <div className="mt-4 flex justify-end">
               <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted-foreground">
                 <ShieldCheck className="size-4 text-emerald-500" />
                 Project API key: {project.apiKeyPrefix}...
@@ -105,6 +97,8 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
               <DashboardTabs
                 activeTab={activeTab}
                 projectId={projectId}
+                projectName={project.name}
+                projectDescription={project.description ?? ""}
                 endpoints={project.endpoints ?? []}
                 onEndpointsChange={(endpoints) =>
                   setProject((current) => current ? { ...current, endpoints } : current)

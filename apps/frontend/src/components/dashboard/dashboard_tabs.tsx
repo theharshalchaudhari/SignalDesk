@@ -18,6 +18,8 @@ interface DashboardTabsProps {
   activeTab?: DashboardTab;
   incidentFrequencyData?: IncidentFrequencyPoint[];
   projectId: string;
+  projectName: string;
+  projectDescription?: string;
   endpoints: MonitoredEndpoint[];
   onEndpointsChange: (endpoints: MonitoredEndpoint[]) => void;
 }
@@ -26,6 +28,8 @@ export default function DashboardTabs({
   activeTab = "overview",
   incidentFrequencyData = [],
   projectId,
+  projectName,
+  projectDescription,
   endpoints,
   onEndpointsChange,
 }: DashboardTabsProps) {
@@ -33,7 +37,7 @@ export default function DashboardTabs({
     case "overview":
       return (
         <div>
-          <DashboardIntro />
+          <DashboardIntro projectName={projectName} projectDescription={projectDescription} />
 
           <div className="mt-6 grid gap-4 lg:min-h-[clamp(20rem,42svh,30rem)] lg:grid-cols-[minmax(12rem,0.22fr)_minmax(0,1fr)_minmax(11rem,0.2fr)]">
             <SummaryCard />

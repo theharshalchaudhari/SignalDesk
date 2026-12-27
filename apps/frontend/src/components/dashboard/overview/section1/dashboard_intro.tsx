@@ -20,17 +20,27 @@ const highlights = [
   { value: "103", label: "Overnight work", change: "-64%", positive: false },
 ];
 
-export default function DashboardIntro() {
-  const { sessionUser } = useAuthSession();
-  const firstName = sessionUser?.fullName?.trim().split(/\\s+/)[0] || "there";
+interface DashboardIntroProps {
+  projectName: string;
+  projectDescription?: string;
+}
+
+export default function DashboardIntro({
+  projectName,
+  projectDescription,
+}: DashboardIntroProps) {
 
   return (
     <section className="mt-1 grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-end">
       <div>
         <h1 className="text-3xl font-normal leading-tight tracking-tight text-foreground sm:text-4xl">
-          Welcome in,{" "}
-          <span className="font-medium text-primary">{firstName}</span>
+          {projectName}
         </h1>
+        {projectDescription && (
+          <p className="mt-1 text-sm text-muted-foreground">
+            {projectDescription}
+          </p>
+        )}
 
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-2">
           {usage.map((item) => (
