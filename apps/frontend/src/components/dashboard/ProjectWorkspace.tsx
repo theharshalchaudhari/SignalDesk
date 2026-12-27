@@ -17,6 +17,7 @@ import {
   Search,
   Server,
 } from "lucide-react";
+import { useAuthSession } from "../auth/AuthProvider";
 
 type Endpoint = { _id: string; name: string; url: string; enabled: boolean };
 type Project = {
@@ -34,6 +35,8 @@ type StatusFilter = "all" | "configured" | "unconfigured";
 type SortMode = "name" | "newest" | "oldest";
 
 export default function ProjectWorkspace() {
+  const { sessionUser } = useAuthSession();
+  const firstName = sessionUser?.fullName?.trim().split(/\s+/)[0] || "there";
   const [projects, setProjects] = useState<Project[]>([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -108,10 +111,10 @@ export default function ProjectWorkspace() {
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">Projects</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Monitor and manage your connected applications.</p>
-        </div>
+        <h1 className="text-3xl font-normal leading-tight tracking-tight text-foreground sm:text-4xl">
+          Welcome in,{" "}
+          <span className="font-medium text-primary">{firstName}</span>
+        </h1>
         <button type="button" onClick={() => setShowCreate(true)} className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90">
           <Plus className="size-4" /> New project
         </button>
