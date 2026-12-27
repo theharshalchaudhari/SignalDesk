@@ -2,8 +2,9 @@ import type { AuthenticatedUser } from "../middleware/auth.js";
 
 declare global {
   namespace Express {
+    interface User extends AuthenticatedUser {}
     interface Request {
-      user?: AuthenticatedUser;
+      projectApiKey?: string;
     }
   }
 }
