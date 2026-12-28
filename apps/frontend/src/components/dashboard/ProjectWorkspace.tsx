@@ -33,7 +33,7 @@ type Project = {
 type StatusFilter = "all" | "configured" | "unconfigured";
 type SortMode = "name" | "newest" | "oldest";
 
-export default function ProjectWorkspace() {
+export default function ProjectWorkspace({ onCreateProject }: { onCreateProject?: (open: () => void) => void }) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -46,6 +46,10 @@ export default function ProjectWorkspace() {
   const [status, setStatus] = useState<StatusFilter>("all");
   const [sort, setSort] = useState<SortMode>("name");
   const [view, setView] = useState<"grid" | "list">("grid");
+
+  useEffect(() => {
+    onCreateProject?.(() => setShowCreate(true));
+  }, [onCreateProject]);
 
   async function loadProjects() {
     setLoading(true);
@@ -107,12 +111,6 @@ export default function ProjectWorkspace() {
 
   return (
     <section>
-      <div className="flex justify-end">
-        <button type="button" onClick={() => setShowCreate(true)} className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90">
-          <Plus className="size-4" /> New project
-        </button>
-      </div>
-
       <div className="mt-6 flex flex-wrap items-center gap-2">
         <label className="relative min-w-[220px] flex-1 sm:max-w-xs">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
