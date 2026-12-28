@@ -35,7 +35,7 @@ function formatDuration(milliseconds: number | null): string {
   return `${remainingSeconds}s`;
 }
 
-export default function IncidentLog({ projectId }: { projectId: string }) {
+export default function IncidentLog({ projectId, mode = "all" }: { projectId: string; mode?: "all" | "active" | "history" }) {
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -67,12 +67,15 @@ export default function IncidentLog({ projectId }: { projectId: string }) {
     return () => window.clearInterval(timer);
   }, [loadIncidents]);
 
+  const visibleIncidents = incidents.filter((incident) => mode === "active" ? !incident.resolved : mode === "history" ? incident.resolved : true);
+  const heading = mode === "active" ? "Active incidents" : mode === "history" ? "Resolved incident history" : "Incident history";
+
   return (
     <section className="rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-foreground">Incident history</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Recorded endpoint outages and recovery times.</p>
+          <h2 className="text-base font-semibold text-foreground">{heading}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{mode === "active" ? "Endpoint outages that have not recovered yet." : mode === "history" ? "Endpoint outages that have recovered." : "Recorded endpoint outages and recovery times."}</p>
         </div>
         <button
           type="button"
@@ -93,15 +96,15 @@ export default function IncidentLog({ projectId }: { projectId: string }) {
             <div key={index} className="h-20 animate-pulse rounded-lg bg-muted/50" />
           ))}
         </div>
-      ) : incidents.length === 0 ? (
+      ) : visibleIncidents.length === 0 ? (
         <div className="mt-6 rounded-lg border border-dashed border-border px-4 py-10 text-center">
           <CheckCircle2 className="mx-auto size-6 text-emerald-500" />
-          <p className="mt-2 text-sm font-medium text-foreground">No incidents recorded</p>
-          <p className="mt-1 text-xs text-muted-foreground">Endpoint outages will appear here automatically.</p>
+          <p className="mt-2 text-sm font-medium text-foreground">{mode === "active" ? "No active incidents" : mode === "history" ? "No recovered incidents yet" : "No incidents recorded"}</p>
+          <p className="mt-1 text-xs text-muted-foreground">Recorded endpoint events will appear here automatically.</p>
         </div>
       ) : (
         <div className="mt-4 divide-y divide-border rounded-lg border border-border">
-          {incidents.map((incident) => (
+          {visibleIncidents.map((incident) => (
             <article key={incident._id} className="p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-3">
