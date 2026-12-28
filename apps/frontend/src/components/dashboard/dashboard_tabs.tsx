@@ -1,18 +1,19 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { CalendarDays, Fingerprint, Globe2, Info, Server } from "lucide-react";
 import type { DashboardTab } from "./dashboard_header";
 import type { MonitoredEndpoint } from "./endpoint/EndpointManager";
 import type { OverviewIncident } from "./overview/overview_types";
-import EndpointManager from "./endpoint/EndpointManager";
-import IncidentLog from "./endpoint/IncidentLog";
-import AssistantPanel from "./overview/section3/Ai_Chat_Card";
-import ActiveIncidents from "./overview/section3/Active_Incidents";
-import IncidentStatistics from "./overview/section3/statistics_card";
-import DashboardIntro from "./overview/section1/dashboard_intro";
-import SummaryCard from "./overview/section2/summary_card";
-import IncidentFrequency from "./overview/section2/Incident_Frequency";
-import SecurityInsights from "./overview/section2/Security_Insights";
+const EndpointManager = dynamic(() => import("./endpoint/EndpointManager"));
+const IncidentLog = dynamic(() => import("./endpoint/IncidentLog"));
+const AssistantPanel = dynamic(() => import("./overview/section3/Ai_Chat_Card"));
+const ActiveIncidents = dynamic(() => import("./overview/section3/Active_Incidents"));
+const IncidentStatistics = dynamic(() => import("./overview/section3/statistics_card"));
+const DashboardIntro = dynamic(() => import("./overview/section1/dashboard_intro"));
+const SummaryCard = dynamic(() => import("./overview/section2/summary_card"));
+const IncidentFrequency = dynamic(() => import("./overview/section2/Incident_Frequency"));
+const SecurityInsights = dynamic(() => import("./overview/section2/Security_Insights"));
 
 interface DashboardTabsProps {
   activeTab?: DashboardTab;
