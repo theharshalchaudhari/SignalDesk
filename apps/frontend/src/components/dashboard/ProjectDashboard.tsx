@@ -77,9 +77,9 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
 
   return (
     <main className="h-[calc(100dvh-5rem)] min-h-0 overflow-y-auto overscroll-contain text-foreground">
-      <div className="mx-auto flex min-h-full w-full flex-col px-4 pb-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-full min-h-0 w-full flex-col px-4 pb-4 sm:px-6 lg:px-8">
         {error ? <p role="status" className="mt-3 text-xs text-destructive">{error}</p> : null}
-        <div className="mt-4 flex min-h-0 flex-1 flex-col">
+        <div className="mt-4 flex min-h-0 flex-1 flex-col [&>div]:flex [&>div]:min-h-0 [&>div]:flex-1 [&>div]:flex-col">
           <AsciiReveal loading={!project} preset="terminal" origin="pointer">
             <DashboardTabs
               activeTab={activeTab}
