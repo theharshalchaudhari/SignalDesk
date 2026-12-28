@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import DashboardHeader, { type DashboardTab } from "@/components/dashboard/dashboard_header";
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
   const [projectName, setProjectName] = useState("Project");
@@ -18,10 +19,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     if (!projectId) return;
 
     let cancelled = false;
+    const id = projectId;
 
     async function loadProjectName() {
       try {
-        const response = await fetch(`/api/projects/${encodeURIComponent(projectId!)}`, { cache: "no-store" });
+        const response = await fetch(`/api/projects/${encodeURIComponent(id)}`, { cache: "no-store" });
         if (!response.ok) return;
         const payload = await response.json();
         if (!cancelled && typeof payload.project?.name === "string") {
