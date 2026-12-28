@@ -100,7 +100,7 @@ export default function DashboardHeader({
             <Search className="size-5" strokeWidth={1.7} />
           </button>
 
-          <div className={`relative flex h-12 shrink-0 items-center overflow-hidden transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${showProjectNavigation ? "w-[280px] sm:w-[560px]" : "w-[142px]"}`}>
+          <div className={`relative flex h-12 shrink-0 items-center overflow-hidden transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${showProjectNavigation ? "w-[280px] sm:w-[600px] lg:w-[660px]" : "w-[142px]"}`}>
             <button
               type="button"
               onClick={onCreateProject}
@@ -120,7 +120,7 @@ export default function DashboardHeader({
               aria-label="Project sections"
               role="tablist"
               aria-hidden={!showProjectNavigation}
-              className={`flex h-12 w-full items-center gap-1 overflow-hidden rounded-full border border-border bg-card/70 p-1 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+              className={`flex h-12 w-full items-center justify-between gap-0.5 overflow-visible whitespace-nowrap rounded-full border border-border bg-card/70 p-1 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                 showProjectNavigation
                   ? "translate-x-0 opacity-100"
                   : "pointer-events-none translate-x-8 border-transparent opacity-0"
@@ -138,7 +138,7 @@ export default function DashboardHeader({
                     aria-selected={active}
                     aria-label={label}
                     onClick={() => onTabChange(value)}
-                    className={`inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full px-3.5 text-sm font-medium transition-[background-color,color,transform,opacity] duration-500 ease-out motion-reduce:transition-none sm:px-4 ${
+                    className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-medium transition-[background-color,color,transform,opacity] duration-500 ease-out motion-reduce:transition-none sm:px-3 lg:px-3.5 ${
                       active
                         ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:bg-accent hover:text-foreground"
