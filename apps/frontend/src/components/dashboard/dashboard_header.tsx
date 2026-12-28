@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -52,6 +52,7 @@ export default function DashboardHeader({
   projectName,
   onCreateProject,
 }: DashboardHeaderProps) {
+  const router = useRouter();
   const { sessionUser } = useAuthSession();
   const [profileImageError, setProfileImageError] = useState(false);
   const firstName = sessionUser?.fullName?.trim().split(/\s+/)[0] || "there";
@@ -71,13 +72,20 @@ export default function DashboardHeader({
         <div className="min-w-0 flex-1">
           {showProjectNavigation ? (
             <div className="flex min-w-0 items-center gap-3">
-              <Link
-                href="/dashboard"
+              <button
+                type="button"
                 aria-label="Back to dashboard"
+                onClick={() => {
+                  if (window.history.state?.idx > 0) {
+                    router.back();
+                  } else {
+                    router.replace("/dashboard");
+                  }
+                }}
                 className="inline-flex shrink-0 items-center gap-2 rounded-full bg-muted p-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
                 <ArrowLeft className="size-4" />
-              </Link>
+              </button>
               <h1 className="truncate text-3xl font-normal leading-tight tracking-tight text-foreground sm:text-4xl">
                 Project : <span className="text-primary">{projectName || "Project"}</span>
               </h1>
