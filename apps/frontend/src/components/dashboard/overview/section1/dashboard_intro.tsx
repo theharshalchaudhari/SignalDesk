@@ -1,8 +1,6 @@
 "use client";
 
 import { ArrowDownRight, ArrowUpRight, CircleAlert } from "lucide-react";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import type { MonitoredEndpoint } from "../../endpoint/EndpointManager";
 import type { OverviewIncident } from "../overview_types";
 
@@ -18,7 +16,7 @@ function durationLabel(milliseconds: number) {
   return hours >= 24 ? `${(hours / 24).toFixed(1)}d` : `${hours.toFixed(1)}h`;
 }
 
-export default function DashboardIntro({ projectName, endpoints, incidents }: DashboardIntroProps) {
+export default function DashboardIntro({ endpoints, incidents }: DashboardIntroProps) {
   const enabled = endpoints.filter((endpoint) => endpoint.enabled);
   const healthy = enabled.filter((endpoint) => endpoint.currentStatus === "healthy").length;
   const down = enabled.filter((endpoint) => endpoint.currentStatus === "down" || endpoint.currentStatus === "degraded").length;
@@ -44,27 +42,17 @@ export default function DashboardIntro({ projectName, endpoints, incidents }: Da
 
   return (
     <section className="grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-end">
-      <div>
-        <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-full bg-muted p-3 text-sm text-muted-foreground transition-colors hover:text-foreground">
-            <ArrowLeft className="size-4" />
-          </Link>
-          <h1 className="text-3xl font-normal leading-tight tracking-tight text-foreground sm:text-4xl">
-            Project : <span className="text-primary">{projectName}</span>
-          </h1>
-        </div>
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-2">
-          {usage.map((item) => (
-            <div key={item.label}>
-              <div className="mb-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                <span>{item.label}</span><span>{item.value}%</span>
-              </div>
-              <div className="h-8 overflow-hidden rounded-full bg-muted" role="meter" aria-label={item.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.value}>
-                <div className={`h-full rounded-full ${item.color}`} style={{ width: `${item.value}%` }} />
-              </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-2">
+        {usage.map((item) => (
+          <div key={item.label}>
+            <div className="mb-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+              <span>{item.label}</span><span>{item.value}%</span>
             </div>
-          ))}
-        </div>
+            <div className="h-8 overflow-hidden rounded-full bg-muted" role="meter" aria-label={item.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.value}>
+              <div className={`h-full rounded-full ${item.color}`} style={{ width: `${item.value}%` }} />
+            </div>
+          </div>
+        ))}
       </div>
       <div className="grid grid-cols-3 gap-3 sm:gap-5 lg:pl-2">
         {highlights.map((item, index) => {
