@@ -167,20 +167,19 @@ export default function ProjectWorkspace() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="api-key-title"
-            className="w-full max-w-2xl animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-200 rounded-2xl border border-primary/25 bg-card p-5 shadow-2xl shadow-black/25 sm:p-6"
+            className="w-full max-w-3xl animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-200 rounded-2xl border border-primary/25 bg-card p-4 shadow-2xl shadow-black/25 sm:p-5"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 id="api-key-title" className="text-base font-semibold text-foreground">Your project API key is ready</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Copy and store this key securely. It will not be shown again.</p>
+                <h2 id="api-key-title" className="text-lg font-semibold text-foreground">Your SignalDesk API Key is ready</h2>
               </div>
               <button type="button" aria-label="Dismiss API key" onClick={() => { setNewKey(null); setKeyCopied(false); }} className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
                 <X className="size-4" />
               </button>
             </div>
-            <div className="mt-5 flex min-w-0 items-center gap-2 rounded-xl border border-border bg-background p-2">
-              <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap px-2 text-xs text-foreground sm:text-sm">{newKey}</code>
-              <button type="button" onClick={() => void copyKey()} className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+            <div className="mt-4 flex min-w-0 items-center gap-2 rounded-full border border-border bg-background p-1.5 pl-4">
+              <code title={newKey} className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-sm text-muted-foreground">{newKey}</code>
+              <button type="button" onClick={() => void copyKey()} className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
                 {keyCopied ? <Check className="size-4" /> : <Copy className="size-4" />}
                 {keyCopied ? "Copied" : "Copy"}
               </button>
