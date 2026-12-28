@@ -10,7 +10,6 @@ async function checkEndpoint(
   projectId: string,
   endpoint: {
     _id: { toString(): string };
-    name: string;
     url: string;
     method: "GET" | "POST" | "PUT" | "PATCH" | "HEAD";
     timeoutMs: number;
