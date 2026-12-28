@@ -13,7 +13,12 @@ import {
 import type { MonitoredEndpoint } from "../../endpoint/EndpointManager";
 import type { OverviewIncident } from "../overview_types";
 
-const ranges = ["12 months", "30 days", "1 week"] as const;
+const ranges = ["1 week", "30 days", "12 months"] as const;
+const rangeLabels: Record<Range, string> = {
+  "1 week": "Day",
+  "30 days": "Week",
+  "12 months": "Month",
+};
 type Range = (typeof ranges)[number];
 
 type TimelinePoint = {
@@ -188,7 +193,7 @@ export default function IncidentFrequency({
                 onClick={() => setRange(item)}
                 className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3 ${active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
               >
-                {item}
+                {rangeLabels[item]}
               </button>
             );
           })}
