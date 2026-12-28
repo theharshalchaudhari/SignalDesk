@@ -1,10 +1,11 @@
 import { Router, type RequestHandler } from "express";
-import { isIP } from "node:net";
 import { z } from "zod";
 import { ProjectModel } from "./projects.model.js";
 import { createProjectApiKey, hashProjectApiKey } from "./project-key.js";
+import { validMonitorUrl } from "./monitor-url.js";
 import { upsertEndpointStatus } from "../../infrastructure/storage/supabase-status.js";
 import { authenticate } from "../../middleware/auth.js";
+import { env } from "../../config/env.js";
 
 export const projectsRoutes = Router();
 
@@ -30,19 +31,6 @@ const statusSchema = z.object({
   errorMessage: z.string().max(500).nullable().optional(),
   checkedAt: z.string().datetime().optional(),
 }).strict();
-
-function validMonitorUrl(raw: string) {
-  const url = new URL(raw);
-  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return false;
-  const hostname = url.hostname.toLowerCase();
-  if (hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local")) return false;
-  if (isIP(hostname)) {
-    if (hostname === "::1" || hostname.startsWith("127.") || hostname.startsWith("10.") ||
-      hostname.startsWith("192.168.") || /^172\.(1[6-9]|2\d|3[01])\./.test(hostname) ||
-      hostname.startsWith("169.254.")) return false;
-  }
-  return true;
-}
 
 const listProjects: RequestHandler = async (req, res, next) => {
   try {
@@ -107,8 +95,12 @@ const addEndpoint: RequestHandler = async (req, res, next) => {
       res.status(400).json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() });
       return;
     }
-    if (!validMonitorUrl(parsed.data.url)) {
-      res.status(400).json({ error: "INVALID_ENDPOINT_URL", message: "Endpoint URL must be public HTTP or HTTPS." });
+    if (!validMonitorUrl(parsed.data.url, env.NODE_ENV)) {
+      res.status(400).json({
+        error: "INVALID_ENDPOINT_URL",
+        message:
+          "Endpoint URL must be public HTTP or HTTPS. In development, localhost demo URLs on ports 4003 and 4004 are allowed.",
+      });
       return;
     }
     const project = await ProjectModel.findOneAndUpdate(

@@ -74,56 +74,8 @@ export default function EndpointManager({
 
   return (
     <section className="rounded-xl border border-border bg-card p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-base font-semibold text-foreground">Monitored endpoints</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Configure the health-check URLs for this project.
-          </p>
-        </div>
-        <span className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">
-          {endpoints.length} configured
-        </span>
-      </div>
 
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-destructive">
-          {error}
-        </p>
-      )}
 
-      {endpoints.length > 0 ? (
-        <div className="mt-4 divide-y divide-border rounded-lg border border-border">
-          {endpoints.map((endpoint) => (
-            <div
-              key={endpoint._id}
-              className="flex flex-wrap items-center justify-between gap-3 p-3"
-            >
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-foreground">{endpoint.name}</p>
-                <p className="mt-1 truncate text-xs text-muted-foreground">
-                  {endpoint.method} · {endpoint.url}
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1">
-                  <Clock3 className="size-3.5" />
-                  {endpoint.intervalMs / 1000}s
-                </span>
-                <span>{endpoint.enabled ? "Enabled" : "Disabled"}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="mt-4 rounded-lg border border-dashed border-border px-4 py-8 text-center">
-          <Server className="mx-auto size-6 text-muted-foreground" />
-          <p className="mt-2 text-sm font-medium text-foreground">No endpoints configured</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Add a public health endpoint to start setting up monitoring.
-          </p>
-        </div>
-      )}
 
       <form
         onSubmit={addEndpoint}
@@ -176,6 +128,39 @@ export default function EndpointManager({
           {adding ? "Adding..." : "Add endpoint"}
         </button>
       </form>
+
+            {endpoints.length > 0 ? (
+        <div className="mt-4 divide-y divide-border rounded-lg border border-border">
+          {endpoints.map((endpoint) => (
+            <div
+              key={endpoint._id}
+              className="flex flex-wrap items-center justify-between gap-3 p-3"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">{endpoint.name}</p>
+                <p className="mt-1 truncate text-xs text-muted-foreground">
+                  {endpoint.method} · {endpoint.url}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1">
+                  <Clock3 className="size-3.5" />
+                  {endpoint.intervalMs / 1000}s
+                </span>
+                <span>{endpoint.enabled ? "Enabled" : "Disabled"}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="mt-4 rounded-lg border border-dashed border-border px-4 py-8 text-center">
+          <Server className="mx-auto size-6 text-muted-foreground" />
+          <p className="mt-2 text-sm font-medium text-foreground">No endpoints configured</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Add a public health endpoint to start setting up monitoring.
+          </p>
+        </div>
+      )}
     </section>
   );
 }

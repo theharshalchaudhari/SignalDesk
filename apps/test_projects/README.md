@@ -24,5 +24,9 @@ Project 2 listens on `http://127.0.0.1:4004` and provides:
 - `POST /api/tasks` with a JSON `title` and optional `status`
 - `GET /api/metrics`
 
+When the SignalDesk backend runs in development mode, these two localhost
+services can be registered as monitored endpoints. Production still requires
+public HTTP or HTTPS URLs.
+
 Created records are kept in memory and reset when the corresponding server
 restarts.
