@@ -9,6 +9,11 @@ export interface ProjectEndpoint {
   timeoutMs: number;
   expectedStatusCodes: number[];
   enabled: boolean;
+  currentStatus?: "healthy" | "degraded" | "down" | "unknown";
+  lastStatusCode?: number | null;
+  lastResponseTimeMs?: number | null;
+  lastError?: string | null;
+  lastCheckedAt?: Date | null;
   createdAt: Date;
 }
 
@@ -32,6 +37,11 @@ const endpointSchema = new mongoose.Schema<ProjectEndpoint>({
   timeoutMs: { type: Number, min: 1_000, max: 30_000, default: 10_000 },
   expectedStatusCodes: { type: [Number], default: [200] },
   enabled: { type: Boolean, default: true },
+  currentStatus: { type: String, enum: ["healthy", "degraded", "down", "unknown"], default: "unknown" },
+  lastStatusCode: { type: Number, default: null },
+  lastResponseTimeMs: { type: Number, default: null },
+  lastError: { type: String, default: null },
+  lastCheckedAt: { type: Date, default: null },
 }, { timestamps: { createdAt: true, updatedAt: false } });
 
 const projectSchema = new mongoose.Schema<ProjectRecord>({

@@ -3,6 +3,8 @@ import { createServer } from "node:http";
 
 import { buildApp } from "./app/build-app.js";
 import { env } from "./config/env.js";
+import { attachProjectSockets } from "./modules/projects/project-socket.gateway.js";
+import { startEndpointMonitoring, stopEndpointMonitoring } from "./modules/projects/endpoint-monitoring.worker.js";
 import {
   connectDatabase,
   disconnectDatabase,
@@ -10,6 +12,7 @@ import {
 
 const app = buildApp();
 const server = createServer(app);
+const io = attachProjectSockets(server);
 
 let shuttingDown = false;
 let databaseRetryTimer: NodeJS.Timeout | null = null;
@@ -38,6 +41,7 @@ async function connectDatabaseWithRetry(): Promise<void> {
         return;
       }
       console.info("SignalDesk MongoDB connection established.");
+      startEndpointMonitoring();
       return;
     } catch (error) {
       if (shuttingDown) return;
@@ -69,6 +73,8 @@ async function shutdown(signal: string): Promise<void> {
   }
 
   console.info(`${signal} received. Shutting down SignalDesk API...`);
+  stopEndpointMonitoring();
+  io.disconnectSockets(true);
 
   try {
     if (server.listening) {
