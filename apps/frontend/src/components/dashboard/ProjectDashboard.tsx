@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import DashboardHeader, { type DashboardTab } from "./dashboard_header";
+import type { DashboardTab } from "./dashboard_header";
 import DashboardTabs from "./dashboard_tabs";
 import type { MonitoredEndpoint } from "./endpoint/EndpointManager";
 import type { OverviewIncident } from "./overview/overview_types";
@@ -22,6 +22,11 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
 
+  const changeTab = useCallback((tab: DashboardTab) => {
+    setActiveTab(tab);
+    window.dispatchEvent(new CustomEvent("signaldesk:dashboard-tab-change", { detail: tab }));
+  }, []);
+
   const loadProject = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     setError(null);
@@ -34,6 +39,7 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
       if (!projectResponse.ok) throw new Error(projectPayload.message || projectPayload.error || "Unable to load project.");
       if (!incidentResponse.ok) throw new Error(incidentPayload.message || incidentPayload.error || "Unable to load incident history.");
       setProject(projectPayload.project);
+      window.dispatchEvent(new CustomEvent("signaldesk:project-loaded", { detail: projectPayload.project.name }));
       setIncidents(Array.isArray(incidentPayload.incidents) ? incidentPayload.incidents : []);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to load project.");
@@ -41,6 +47,18 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
       setLoading(false);
     }
   }, [projectId]);
+
+  useEffect(() => {
+    const handleTabChange = (event: Event) => {
+      const tab = (event as CustomEvent<DashboardTab>).detail;
+      if (["overview", "endpoints", "incidents", "history", "settings"].includes(tab)) {
+        setActiveTab(tab);
+      }
+    };
+
+    window.addEventListener("signaldesk:dashboard-tab-change", handleTabChange);
+    return () => window.removeEventListener("signaldesk:dashboard-tab-change", handleTabChange);
+  }, []);
 
   useEffect(() => {
     void loadProject();
@@ -54,7 +72,6 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
 
   return (
     <main className="min-h-dvh text-foreground">
-      <DashboardHeader activeTab={activeTab} onTabChange={setActiveTab} showProjectNavigation projectName={project.name} />
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         {error ? <p role="status" className="mt-3 text-xs text-destructive">{error}</p> : null}
         <div className="mt-6">
@@ -66,7 +83,9 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
             endpoints={project.endpoints ?? []}
             incidents={incidents}
             onEndpointsChange={(endpoints) => setProject((current) => current ? { ...current, endpoints } : current)}
-            onTabChange={setActiveTab}
+            onTabChange={changeTab}
+            apiKeyPrefix={project.apiKeyPrefix}
+            createdAt={project.createdAt}
           />
         </div>
       </div>
