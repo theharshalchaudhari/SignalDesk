@@ -104,8 +104,9 @@ export default function DashboardTabs({
     case "endpoints":
       return <EndpointManager projectId={projectId} endpoints={endpoints} onEndpointsChange={onEndpointsChange} />;
     case "incidents":
+      return <IncidentLog projectId={projectId} mode="active" />;
     case "history":
-      return <IncidentLog projectId={projectId} />;
+      return <IncidentLog projectId={projectId} mode="history" />;
     case "settings":
       return (
         <ProjectSettings
