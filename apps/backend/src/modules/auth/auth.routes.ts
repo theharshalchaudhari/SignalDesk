@@ -2,6 +2,7 @@ import { Router, type RequestHandler } from "express";
 import { z } from "zod";
 import { authenticate } from "../../middleware/auth.js";
 import { getFirebaseAdminAuth } from "../../infrastructure/firebase/firebase-admin.js";
+import { isDatabaseConnected } from "../../infrastructure/database/mongodb.js";
 import { UserModel } from "../users/users.model.js";
 import { UsersService } from "../users/users.service.js";
 
@@ -17,6 +18,15 @@ const firebaseLogin: RequestHandler = async (req, res, next): Promise<void> => {
   const parsed = firebaseLoginSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "VALIDATION_ERROR", message: "A valid Firebase sign-in token is required." });
+    return;
+  }
+
+  if (!isDatabaseConnected()) {
+    res.status(503).json({
+      success: false,
+      error: "DATABASE_UNAVAILABLE",
+      message: "Database-backed features are temporarily unavailable.",
+    });
     return;
   }
 
@@ -61,6 +71,20 @@ const getSession: RequestHandler = async (req, res, next): Promise<void> => {
   try {
     if (!req.user) {
       res.status(401).json({ success: false, error: "UNAUTHENTICATED", message: "Authentication required." });
+      return;
+    }
+    if (!isDatabaseConnected()) {
+      const email = req.user.email ?? null;
+      res.status(200).json({
+        success: true,
+        user: {
+          id: req.user.uid,
+          fullName: req.user.name?.trim() || email || "SignalDesk user",
+          email,
+          phone: req.user.phone ?? null,
+          profileImage: req.user.picture ?? null,
+        },
+      });
       return;
     }
     const email = req.user.email ?? null;

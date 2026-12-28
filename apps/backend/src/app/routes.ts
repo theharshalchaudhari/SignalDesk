@@ -21,7 +21,7 @@ export function registerRoutes(app: Express): void {
   const apiRouter = Router();
   app.use("/api/v1", apiRouter);
 
-  apiRouter.use("/auth", requireDatabase, authRoutes);
+  apiRouter.use("/auth", authRoutes);
   apiRouter.use("/users", authenticate, requireDatabase, usersRoutes);
   apiRouter.use("/projects", requireDatabase, projectsRoutes);
 
