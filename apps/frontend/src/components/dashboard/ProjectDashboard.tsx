@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { AsciiReveal } from "ascii-reveal";
 import type { DashboardTab } from "./dashboard_header";
 import DashboardTabs from "./dashboard_tabs";
 import ProjectLoadingSkeleton from "./project-loading-skeleton";
@@ -79,18 +80,20 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
       <div className="mx-auto flex min-h-full w-full flex-col px-4 pb-4 sm:px-6 lg:px-8">
         {error ? <p role="status" className="mt-3 text-xs text-destructive">{error}</p> : null}
         <div className="mt-4 flex min-h-0 flex-1 flex-col">
-          <DashboardTabs
-            activeTab={activeTab}
-            projectId={projectId}
-            projectName={project.name}
-            projectDescription={project.description ?? ""}
-            endpoints={project.endpoints ?? []}
-            incidents={incidents}
-            onEndpointsChange={(endpoints) => setProject((current) => current ? { ...current, endpoints } : current)}
-            onTabChange={changeTab}
-            apiKeyPrefix={project.apiKeyPrefix}
-            createdAt={project.createdAt}
-          />
+          <AsciiReveal loading={!project} preset="terminal" origin="pointer">
+            <DashboardTabs
+              activeTab={activeTab}
+              projectId={projectId}
+              projectName={project.name}
+              projectDescription={project.description ?? ""}
+              endpoints={project.endpoints ?? []}
+              incidents={incidents}
+              onEndpointsChange={(endpoints) => setProject((current) => current ? { ...current, endpoints } : current)}
+              onTabChange={changeTab}
+              apiKeyPrefix={project.apiKeyPrefix}
+              createdAt={project.createdAt}
+            />
+          </AsciiReveal>
         </div>
       </div>
     </main>
