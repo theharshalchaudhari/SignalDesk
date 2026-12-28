@@ -1,8 +1,9 @@
 "use client";
 
 import { AsciiSkeleton } from "ascii-reveal";
+import type { ReactNode } from "react";
 
-function SkeletonCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+function SkeletonCard({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <section className={`min-w-0 overflow-hidden rounded-xl border border-border bg-card p-4 ${className}`}>
       {children}
