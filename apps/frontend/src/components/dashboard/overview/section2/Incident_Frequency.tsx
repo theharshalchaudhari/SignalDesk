@@ -13,52 +13,74 @@ import {
 import type { MonitoredEndpoint } from "../../endpoint/EndpointManager";
 import type { OverviewIncident } from "../overview_types";
 
-const ranges = ["1 week", "30 days", "12 months"] as const;
-const rangeLabels: Record<Range, string> = {
-  "1 week": "Day",
-  "30 days": "Week",
-  "12 months": "Month",
-};
+const ranges = ["day", "week", "year"] as const;
 type Range = (typeof ranges)[number];
 
-type TimelinePoint = {
-  timestamp: number;
-  up: number;
-  down: number;
-  resolved: number;
+const rangeLabels: Record<Range, string> = {
+  day: "Day",
+  week: "Week",
+  year: "Year",
 };
 
-function getRangeStart(range: Range, now: Date) {
-  const start = new Date(now);
-  if (range === "12 months") {
-    start.setDate(1);
-    start.setHours(0, 0, 0, 0);
-    start.setMonth(start.getMonth() - 11);
-    return start;
-  }
-  if (range === "30 days") {
-    start.setHours(0, 0, 0, 0);
-    start.setDate(start.getDate() - 29);
-    return start;
-  }
-  return new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-}
+type TimelinePoint = {
+  label: string;
+  timestamp: number;
+  up: number | null;
+  down: number | null;
+  resolved: number | null;
+};
 
-function formatTick(timestamp: number, range: Range) {
-  const date = new Date(timestamp);
-  if (range === "12 months") {
-    return new Intl.DateTimeFormat("en", { month: "short", year: "2-digit" }).format(date);
+function getBuckets(range: Range, now: Date) {
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+
+  if (range === "day") {
+    return Array.from({ length: 24 }, (_, hour) => {
+      const bucketStart = new Date(start);
+      bucketStart.setHours(hour);
+      return {
+        start: bucketStart.getTime(),
+        end: bucketStart.getTime() + 60 * 60 * 1000,
+        label: String(hour).padStart(2, "0") + ":00",
+      };
+    });
   }
-  if (range === "30 days") {
-    return new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(date);
+
+  if (range === "week") {
+    start.setDate(start.getDate() - start.getDay());
+    return Array.from({ length: 7 }, (_, day) => {
+      const bucketStart = new Date(start);
+      bucketStart.setDate(start.getDate() + day);
+      const bucketEnd = new Date(bucketStart);
+      bucketEnd.setDate(bucketEnd.getDate() + 1);
+      return {
+        start: bucketStart.getTime(),
+        end: bucketEnd.getTime(),
+        label: new Intl.DateTimeFormat("en", { weekday: "short" }).format(bucketStart),
+      };
+    });
   }
-  return new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit", hour12: false }).format(date);
+
+  start.setMonth(0, 1);
+  return Array.from({ length: 12 }, (_, month) => {
+    const bucketStart = new Date(start);
+    bucketStart.setMonth(month);
+    const bucketEnd = new Date(start);
+    bucketEnd.setMonth(month + 1);
+    return {
+      start: bucketStart.getTime(),
+      end: bucketEnd.getTime(),
+      label: new Intl.DateTimeFormat("en", { month: "short" }).format(bucketStart),
+    };
+  });
 }
 
 function formatTooltipTime(timestamp: number, range: Range) {
-  return new Intl.DateTimeFormat("en", range === "1 week"
-    ? { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }
-    : { month: "short", day: "numeric", year: "numeric" }).format(new Date(timestamp));
+  const date = new Date(timestamp);
+  if (range === "day") {
+    return new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit", hour12: false }).format(date);
+  }
+  return new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(date);
 }
 
 export default function IncidentFrequency({
@@ -72,10 +94,10 @@ export default function IncidentFrequency({
 
   const chartData = useMemo(() => {
     const now = new Date();
-    const start = getRangeStart(range, now);
-    const startTime = start.getTime();
-    const endTime = now.getTime();
+    const nowTime = now.getTime();
     const endpointCount = endpoints.filter((endpoint) => endpoint.enabled).length;
+    const buckets = getBuckets(range, now);
+    const periodStart = buckets[0].start;
     const events: { timestamp: number; type: "down" | "up" }[] = [];
     let activeAtStart = 0;
 
@@ -84,97 +106,51 @@ export default function IncidentFrequency({
       const resolvedAt = incident.resolvedAt ? new Date(incident.resolvedAt).getTime() : null;
       if (!Number.isFinite(startedAt)) continue;
 
-      if (startedAt < startTime && (resolvedAt === null || resolvedAt >= startTime)) {
+      if (startedAt < periodStart && (resolvedAt === null || resolvedAt >= periodStart)) {
         activeAtStart += 1;
       }
-      if (startedAt >= startTime && startedAt <= endTime) {
+      if (startedAt >= periodStart && startedAt <= nowTime) {
         events.push({ timestamp: startedAt, type: "down" });
       }
-      if (resolvedAt !== null && Number.isFinite(resolvedAt) && resolvedAt >= startTime && resolvedAt <= endTime) {
+      if (resolvedAt !== null && Number.isFinite(resolvedAt) && resolvedAt >= periodStart && resolvedAt <= nowTime) {
         events.push({ timestamp: resolvedAt, type: "up" });
       }
     }
 
     events.sort((a, b) => a.timestamp - b.timestamp);
     let down = activeAtStart;
-    let resolved = 0;
+    let eventIndex = 0;
 
-    if (range === "1 week") {
-      const points: TimelinePoint[] = [{
-        timestamp: startTime,
-        up: Math.max(0, endpointCount - down),
-        down,
-        resolved,
-      }];
+    return buckets.map((bucket): TimelinePoint => {
+      if (bucket.start > nowTime) {
+        return { label: bucket.label, timestamp: bucket.start, up: null, down: null, resolved: null };
+      }
 
-      for (const event of events) {
-        if (event.type === "down") down += 1;
-        else {
-          down = Math.max(0, down - 1);
-          resolved += 1;
-        }
-        const previous = points[points.length - 1];
-        if (previous.timestamp === event.timestamp) {
-          previous.up = Math.max(0, endpointCount - down);
-          previous.down = down;
-          previous.resolved = resolved;
+      let recoveredInBucket = 0;
+      const bucketEnd = Math.min(bucket.end, nowTime + 1);
+
+      while (eventIndex < events.length && events[eventIndex].timestamp < bucketEnd) {
+        const event = events[eventIndex];
+        if (event.type === "down") {
+          down += 1;
         } else {
-          points.push({
-            timestamp: event.timestamp,
-            up: Math.max(0, endpointCount - down),
-            down,
-            resolved,
-          });
-        }
-      }
-
-      points.push({
-        timestamp: endTime,
-        up: Math.max(0, endpointCount - down),
-        down,
-        resolved,
-      });
-      return points;
-    }
-
-    const bucketCount = range === "12 months" ? 12 : 30;
-    const points: TimelinePoint[] = [];
-
-    for (let index = 0; index < bucketCount; index += 1) {
-      const bucketStart = new Date(start);
-      if (range === "12 months") bucketStart.setMonth(start.getMonth() + index);
-      else bucketStart.setDate(start.getDate() + index);
-
-      const bucketEnd = new Date(bucketStart);
-      if (range === "12 months") {
-        bucketEnd.setMonth(bucketEnd.getMonth() + 1);
-        bucketEnd.setMilliseconds(-1);
-      } else {
-        bucketEnd.setDate(bucketEnd.getDate() + 1);
-        bucketEnd.setMilliseconds(-1);
-      }
-
-      for (const event of events) {
-        if (event.timestamp < bucketStart.getTime() || event.timestamp > Math.min(bucketEnd.getTime(), endTime)) continue;
-        if (event.type === "down") down += 1;
-        else {
           down = Math.max(0, down - 1);
-          resolved += 1;
+          recoveredInBucket += 1;
         }
+        eventIndex += 1;
       }
 
-      points.push({
-        timestamp: Math.min(bucketEnd.getTime(), endTime),
+      return {
+        label: bucket.label,
+        timestamp: bucket.start,
         up: Math.max(0, endpointCount - down),
         down,
-        resolved,
-      });
-    }
-
-    return points;
+        resolved: recoveredInBucket,
+      };
+    });
   }, [endpoints, incidents, range]);
 
-  const maximum = Math.max(1, ...chartData.flatMap((point) => [point.up, point.down, point.resolved]));
+  const maximum = Math.max(1, ...chartData.flatMap((point) => [point.up ?? 0, point.down ?? 0, point.resolved ?? 0]));
   const yAxisMax = Math.max(5, Math.ceil(maximum / 5) * 5);
   const yAxisTicks = Array.from({ length: 6 }, (_, index) => (yAxisMax / 5) * index);
 
@@ -205,16 +181,14 @@ export default function IncidentFrequency({
             <LineChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
               <CartesianGrid stroke="var(--border)" strokeDasharray="3 5" vertical={false} />
               <XAxis
-                dataKey="timestamp"
-                type="number"
-                scale="time"
-                domain={["dataMin", "dataMax"]}
+                dataKey="label"
+                type="category"
+                interval={0}
                 axisLine={false}
                 tickLine={false}
                 tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
                 tickMargin={10}
-                minTickGap={range === "1 week" ? 38 : 28}
-                tickFormatter={(value) => formatTick(Number(value), range)}
+                minTickGap={0}
               />
               <YAxis
                 domain={[0, yAxisMax]}
@@ -230,7 +204,10 @@ export default function IncidentFrequency({
                 cursor={{ stroke: "var(--border)", strokeDasharray: "4 4" }}
                 contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--popover-foreground)", fontSize: "12px", padding: "10px 12px" }}
                 labelStyle={{ color: "var(--popover-foreground)", fontWeight: 600, marginBottom: 6 }}
-                labelFormatter={(value) => formatTooltipTime(Number(value), range)}
+                labelFormatter={(value, payload) => {
+                  const point = payload?.[0]?.payload as TimelinePoint | undefined;
+                  return point ? formatTooltipTime(point.timestamp, range) : String(value);
+                }}
                 formatter={(value, name) => [Number(value ?? 0).toLocaleString(), name]}
               />
               <Line type="monotone" dataKey="up" name="Endpoints up" stroke="var(--chart-2)" strokeWidth={2.2} dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: "var(--card)" }} animationDuration={450} />
