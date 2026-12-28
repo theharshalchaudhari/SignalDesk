@@ -1,6 +1,8 @@
 "use client";
 
-import ProjectWorkspace from "./ProjectWorkspace";
+import dynamic from "next/dynamic";
+
+const ProjectWorkspace = dynamic(() => import("./ProjectWorkspace"));
 
 export default function DashboardOverview() {
   return (
