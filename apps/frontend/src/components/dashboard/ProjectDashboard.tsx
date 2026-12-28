@@ -30,16 +30,9 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
         fetch(`/api/projects/${encodeURIComponent(projectId)}`, { cache: "no-store" }),
         fetch(`/api/projects/${encodeURIComponent(projectId)}/incidents`, { cache: "no-store" }),
       ]);
-      const [projectPayload, incidentPayload] = await Promise.all([
-        projectResponse.json(),
-        incidentResponse.json(),
-      ]);
-      if (!projectResponse.ok) {
-        throw new Error(projectPayload.message || projectPayload.error || "Unable to load project.");
-      }
-      if (!incidentResponse.ok) {
-        throw new Error(incidentPayload.message || incidentPayload.error || "Unable to load incident history.");
-      }
+      const [projectPayload, incidentPayload] = await Promise.all([projectResponse.json(), incidentResponse.json()]);
+      if (!projectResponse.ok) throw new Error(projectPayload.message || projectPayload.error || "Unable to load project.");
+      if (!incidentResponse.ok) throw new Error(incidentPayload.message || incidentPayload.error || "Unable to load incident history.");
       setProject(projectPayload.project);
       setIncidents(Array.isArray(incidentPayload.incidents) ? incidentPayload.incidents : []);
     } catch (cause) {
@@ -55,14 +48,8 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
     return () => window.clearInterval(timer);
   }, [loadProject]);
 
-  if (loading && !project) {
-    return <main className="min-h-dvh px-6 pt-10 text-sm text-muted-foreground">Loading project monitoring data...</main>;
-  }
-
-  if (error && !project) {
-    return <main className="min-h-dvh px-6 pt-10 text-sm text-destructive">{error}</main>;
-  }
-
+  if (loading && !project) return <main className="min-h-dvh px-6 pt-10 text-sm text-muted-foreground">Loading project monitoring data...</main>;
+  if (error && !project) return <main className="min-h-dvh px-6 pt-10 text-sm text-destructive">{error}</main>;
   if (!project) return null;
 
   return (
@@ -79,6 +66,7 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
             endpoints={project.endpoints ?? []}
             incidents={incidents}
             onEndpointsChange={(endpoints) => setProject((current) => current ? { ...current, endpoints } : current)}
+            onTabChange={setActiveTab}
           />
         </div>
       </div>
