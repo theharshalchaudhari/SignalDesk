@@ -4,15 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import {
-  Activity,
   ArrowLeft,
   Bell,
   Gauge,
+  History,
   Plus,
   Search,
-  Server,
+  Settings2,
   Shield,
-  Users,
   Waypoints,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -23,9 +22,8 @@ export type DashboardTab =
   | "overview"
   | "endpoints"
   | "incidents"
-  | "metrics"
   | "history"
-  | "teams";
+  | "settings";
 
 interface DashboardHeaderProps {
   activeTab: DashboardTab;
@@ -43,9 +41,8 @@ const navigation: {
   { label: "Overview", value: "overview", icon: Gauge },
   { label: "Endpoints", value: "endpoints", icon: Waypoints },
   { label: "Incidents", value: "incidents", icon: Shield },
-  { label: "Metrics", value: "metrics", icon: Activity },
-  { label: "History", value: "history", icon: Server },
-  { label: "Teams", value: "teams", icon: Users },
+  { label: "History", value: "history", icon: History },
+  { label: "Settings", value: "settings", icon: Settings2 },
 ];
 
 export default function DashboardHeader({
@@ -103,47 +100,58 @@ export default function DashboardHeader({
             <Search className="size-5" strokeWidth={1.7} />
           </button>
 
-          {!showProjectNavigation && onCreateProject && (
+          <div className="relative flex min-w-0 items-center">
             <button
               type="button"
               onClick={onCreateProject}
-              className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              tabIndex={showProjectNavigation ? -1 : 0}
+              aria-hidden={showProjectNavigation}
+              className={`absolute right-0 inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-[opacity,transform] duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none ${
+                showProjectNavigation
+                  ? "pointer-events-none -translate-x-3 scale-95 opacity-0"
+                  : "translate-x-0 scale-100 opacity-100"
+              }`}
             >
               <Plus className="size-4" />
               New project
             </button>
-          )}
+
+            <nav
+              aria-label="Project sections"
+              role="tablist"
+              aria-hidden={!showProjectNavigation}
+              className={`flex h-12 items-center gap-1 overflow-hidden rounded-full border border-border bg-card/70 p-1 transition-[max-width,opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                showProjectNavigation
+                  ? "max-w-[560px] translate-x-0 opacity-100"
+                  : "pointer-events-none max-w-0 translate-x-8 border-transparent opacity-0"
+              }`}
+            >
+              {navigation.map(({ label, value, icon: Icon }, index) => {
+                const active = activeTab === value;
+
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    role="tab"
+                    tabIndex={showProjectNavigation ? 0 : -1}
+                    aria-selected={active}
+                    onClick={() => onTabChange(value)}
+                    className={`inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full px-3.5 text-sm font-medium transition-[background-color,color,transform,opacity] duration-500 ease-out motion-reduce:transition-none sm:px-4 ${
+                      active
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                    } ${showProjectNavigation ? "translate-x-0 opacity-100" : "-translate-x-3 opacity-0"}`}
+                    style={{ transitionDelay: showProjectNavigation ? `${index * 45}ms` : "0ms" }}
+                  >
+                    <Icon className="size-4 shrink-0" strokeWidth={1.8} />
+                    {label}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
         </div>
-
-        {showProjectNavigation && (
-          <nav
-            aria-label="Project sections"
-            role="tablist"
-            className="flex items-center gap-1 rounded-full border border-border bg-card/70 p-1"
-          >
-            {navigation.map(({ label, value, icon: Icon }) => {
-              const active = activeTab === value;
-
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => onTabChange(value)}
-                  className={`inline-flex h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition-colors ${
-                    active
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:bg-accent hover:text-foreground"
-                  }`}
-                >
-                  <Icon className="size-4 shrink-0" strokeWidth={1.8} />
-                  {label}
-                </button>
-              );
-            })}
-          </nav>
-        )}
 
         <div className="flex shrink-0 items-center gap-2">
           <button
