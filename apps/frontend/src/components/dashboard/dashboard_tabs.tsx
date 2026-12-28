@@ -22,6 +22,7 @@ interface DashboardTabsProps {
   endpoints: MonitoredEndpoint[];
   incidents: OverviewIncident[];
   onEndpointsChange: (endpoints: MonitoredEndpoint[]) => void;
+  onTabChange: (tab: DashboardTab) => void;
 }
 
 export default function DashboardTabs({
@@ -32,6 +33,7 @@ export default function DashboardTabs({
   endpoints,
   incidents,
   onEndpointsChange,
+  onTabChange,
 }: DashboardTabsProps) {
   switch (activeTab) {
     case "overview":
@@ -44,7 +46,7 @@ export default function DashboardTabs({
             <SecurityInsights endpoints={endpoints} incidents={incidents} />
           </div>
           <div className="mt-4 grid gap-4 lg:grid-cols-[1.45fr_0.78fr_1.05fr]">
-            <ActiveIncidents incidents={incidents} />
+            <ActiveIncidents incidents={incidents} onViewAll={() => onTabChange("incidents")} />
             <IncidentStatistics incidents={incidents} />
             <AssistantPanel />
           </div>
