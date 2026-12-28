@@ -6,6 +6,7 @@ import {
   ArrowDownAZ,
   Check,
   ChevronDown,
+  X,
   CirclePause,
   Copy,
   FolderPlus,
@@ -42,6 +43,7 @@ export default function ProjectWorkspace() {
   const [showCreate, setShowCreate] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [newKey, setNewKey] = useState<string | null>(null);
+  const [keyCopied, setKeyCopied] = useState(false);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [sort, setSort] = useState<SortMode>("name");
@@ -96,7 +98,14 @@ export default function ProjectWorkspace() {
   }
 
   async function copyKey() {
-    if (newKey) await navigator.clipboard.writeText(newKey);
+    if (!newKey) return;
+    try {
+      await navigator.clipboard.writeText(newKey);
+      setKeyCopied(true);
+      window.setTimeout(() => setKeyCopied(false), 1800);
+    } catch {
+      setError("Unable to copy the API key. Select and copy it manually.");
+    }
   }
 
   const visibleProjects = useMemo(() => {
@@ -144,12 +153,40 @@ export default function ProjectWorkspace() {
       {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
 
       {newKey && (
-        <div className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div><p className="text-sm font-semibold text-foreground">Project API key created</p><p className="mt-1 text-xs text-muted-foreground">Copy this key now. It will not be shown again.</p></div>
-            <button type="button" onClick={() => setNewKey(null)} className="text-xs text-muted-foreground hover:text-foreground">Dismiss</button>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2"><code className="min-w-0 flex-1 break-all rounded-lg border border-border bg-background p-2.5 text-xs text-foreground">{newKey}</code><button type="button" onClick={() => void copyKey()} className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm text-foreground hover:bg-accent"><Copy className="size-4" /> Copy key</button></div>
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-background/55 p-4 backdrop-blur-md"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setNewKey(null);
+              setKeyCopied(false);
+            }
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="api-key-title"
+            className="w-full max-w-2xl animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-200 rounded-2xl border border-primary/25 bg-card p-5 shadow-2xl shadow-black/25 sm:p-6"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 id="api-key-title" className="text-base font-semibold text-foreground">Your project API key is ready</h2>
+                <p className="mt-1 text-sm text-muted-foreground">Copy and store this key securely. It will not be shown again.</p>
+              </div>
+              <button type="button" aria-label="Dismiss API key" onClick={() => { setNewKey(null); setKeyCopied(false); }} className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+                <X className="size-4" />
+              </button>
+            </div>
+            <div className="mt-5 flex min-w-0 items-center gap-2 rounded-xl border border-border bg-background p-2">
+              <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap px-2 text-xs text-foreground sm:text-sm">{newKey}</code>
+              <button type="button" onClick={() => void copyKey()} className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                {keyCopied ? <Check className="size-4" /> : <Copy className="size-4" />}
+                {keyCopied ? "Copied" : "Copy"}
+              </button>
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">Keep this secret. Anyone with this key may be able to send monitoring data for your project.</p>
+          </section>
         </div>
       )}
 
