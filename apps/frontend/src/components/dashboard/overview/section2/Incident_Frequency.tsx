@@ -90,7 +90,7 @@ export default function IncidentFrequency({
   incidents: OverviewIncident[];
   endpoints: MonitoredEndpoint[];
 }) {
-  const [range, setRange] = useState<Range>("12 months");
+  const [range, setRange] = useState<Range>("year");
 
   const chartData = useMemo(() => {
     const now = new Date();
