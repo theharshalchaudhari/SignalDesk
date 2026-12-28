@@ -71,10 +71,10 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
   if (!project) return null;
 
   return (
-    <main className="min-h-dvh text-foreground">
-      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
+    <main className="h-[calc(100dvh-5rem)] min-h-0 overflow-y-auto overscroll-contain text-foreground">
+      <div className="mx-auto flex min-h-full w-full flex-col px-4 pb-4 sm:px-6 lg:px-8">
         {error ? <p role="status" className="mt-3 text-xs text-destructive">{error}</p> : null}
-        <div className="mt-6">
+        <div className="mt-4 flex min-h-0 flex-1 flex-col">
           <DashboardTabs
             activeTab={activeTab}
             projectId={projectId}
