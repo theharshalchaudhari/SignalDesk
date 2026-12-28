@@ -100,7 +100,7 @@ export default function DashboardHeader({
             <Search className="size-5" strokeWidth={1.7} />
           </button>
 
-          <div className="relative flex min-w-0 items-center">
+          <div className={`relative flex h-12 shrink-0 items-center overflow-hidden transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${showProjectNavigation ? "w-[280px] sm:w-[510px]" : "w-[142px]"}`}>
             <button
               type="button"
               onClick={onCreateProject}
@@ -120,10 +120,10 @@ export default function DashboardHeader({
               aria-label="Project sections"
               role="tablist"
               aria-hidden={!showProjectNavigation}
-              className={`flex h-12 items-center gap-1 overflow-hidden rounded-full border border-border bg-card/70 p-1 transition-[max-width,opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+              className={`flex h-12 w-full items-center gap-1 overflow-hidden rounded-full border border-border bg-card/70 p-1 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                 showProjectNavigation
-                  ? "max-w-[560px] translate-x-0 opacity-100"
-                  : "pointer-events-none max-w-0 translate-x-8 border-transparent opacity-0"
+                  ? "translate-x-0 opacity-100"
+                  : "pointer-events-none translate-x-8 border-transparent opacity-0"
               }`}
             >
               {navigation.map(({ label, value, icon: Icon }, index) => {
