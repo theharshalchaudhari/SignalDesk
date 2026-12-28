@@ -22,8 +22,8 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
 
-  const loadProject = useCallback(async () => {
-    setLoading(true);
+  const loadProject = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const response = await fetch(
@@ -44,6 +44,8 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
 
   useEffect(() => {
     void loadProject();
+    const timer = window.setInterval(() => void loadProject(true), 15_000);
+    return () => window.clearInterval(timer);
   }, [loadProject]);
 
   return (
