@@ -33,7 +33,7 @@ type Project = {
 type StatusFilter = "all" | "configured" | "unconfigured";
 type SortMode = "name" | "newest" | "oldest";
 
-export default function ProjectWorkspace({ onCreateProject }: { onCreateProject?: (open: () => void) => void }) {
+export default function ProjectWorkspace() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -48,8 +48,10 @@ export default function ProjectWorkspace({ onCreateProject }: { onCreateProject?
   const [view, setView] = useState<"grid" | "list">("grid");
 
   useEffect(() => {
-    onCreateProject?.(() => setShowCreate(true));
-  }, [onCreateProject]);
+    const openCreateProject = () => setShowCreate(true);
+    window.addEventListener("signaldesk:open-create-project", openCreateProject);
+    return () => window.removeEventListener("signaldesk:open-create-project", openCreateProject);
+  }, []);
 
   async function loadProjects() {
     setLoading(true);
