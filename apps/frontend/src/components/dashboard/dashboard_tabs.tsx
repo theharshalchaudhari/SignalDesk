@@ -1,12 +1,12 @@
 "use client";
 
+import { CalendarDays, Fingerprint, Globe2, Info, Server } from "lucide-react";
 import type { DashboardTab } from "./dashboard_header";
 import type { MonitoredEndpoint } from "./endpoint/EndpointManager";
 import type { OverviewIncident } from "./overview/overview_types";
 import EndpointManager from "./endpoint/EndpointManager";
 import IncidentLog from "./endpoint/IncidentLog";
 import AssistantPanel from "./overview/section3/Ai_Chat_Card";
-import TeamPreview from "./teams";
 import ActiveIncidents from "./overview/section3/Active_Incidents";
 import IncidentStatistics from "./overview/section3/statistics_card";
 import DashboardIntro from "./overview/section1/dashboard_intro";
@@ -23,6 +23,53 @@ interface DashboardTabsProps {
   incidents: OverviewIncident[];
   onEndpointsChange: (endpoints: MonitoredEndpoint[]) => void;
   onTabChange: (tab: DashboardTab) => void;
+  apiKeyPrefix?: string;
+  createdAt?: string;
+}
+
+function ProjectSettings({
+  projectId,
+  projectName,
+  projectDescription,
+  endpoints,
+  apiKeyPrefix,
+  createdAt,
+}: {
+  projectId: string;
+  projectName: string;
+  projectDescription?: string;
+  endpoints: MonitoredEndpoint[];
+  apiKeyPrefix?: string;
+  createdAt?: string;
+}) {
+  const details = [
+    { label: "Project name", value: projectName, icon: Info },
+    { label: "Project ID", value: projectId, icon: Fingerprint },
+    { label: "API key prefix", value: apiKeyPrefix || "Not available", icon: Server },
+    { label: "Configured endpoints", value: String(endpoints.length), icon: Globe2 },
+    { label: "Created", value: createdAt ? new Date(createdAt).toLocaleString() : "Not available", icon: CalendarDays },
+  ];
+
+  return (
+    <section className="space-y-5">
+      <div>
+        <h2 className="text-lg font-semibold text-foreground">Project settings</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Basic project information and monitoring configuration.</p>
+      </div>
+      <div className="rounded-xl border border-border bg-card p-5">
+        <h3 className="text-sm font-semibold text-foreground">Project details</h3>
+        <p className="mt-1 text-sm text-muted-foreground">{projectDescription || "No project description has been added."}</p>
+        <div className="mt-5 divide-y divide-border">
+          {details.map(({ label, value, icon: Icon }) => (
+            <div key={label} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground"><Icon className="size-4" />{label}</div>
+              <span className="max-w-full break-all text-right text-sm font-medium text-foreground">{value}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }
 
 export default function DashboardTabs({
@@ -34,6 +81,8 @@ export default function DashboardTabs({
   incidents,
   onEndpointsChange,
   onTabChange,
+  apiKeyPrefix,
+  createdAt,
 }: DashboardTabsProps) {
   switch (activeTab) {
     case "overview":
@@ -55,12 +104,19 @@ export default function DashboardTabs({
     case "endpoints":
       return <EndpointManager projectId={projectId} endpoints={endpoints} onEndpointsChange={onEndpointsChange} />;
     case "incidents":
-      return <IncidentLog projectId={projectId} />;
-    case "metrics":
     case "history":
-      return <div />;
-    case "teams":
-      return <TeamPreview />;
+      return <IncidentLog projectId={projectId} />;
+    case "settings":
+      return (
+        <ProjectSettings
+          projectId={projectId}
+          projectName={projectName}
+          projectDescription={projectDescription}
+          endpoints={endpoints}
+          apiKeyPrefix={apiKeyPrefix}
+          createdAt={createdAt}
+        />
+      );
     default:
       return null;
   }
