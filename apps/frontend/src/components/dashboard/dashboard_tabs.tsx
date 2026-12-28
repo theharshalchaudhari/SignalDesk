@@ -4,7 +4,9 @@ import dynamic from "next/dynamic";
 import type { DashboardTab } from "./dashboard_header";
 import type { MonitoredEndpoint } from "./endpoint/EndpointManager";
 import type { OverviewIncident } from "./overview/overview_types";
-const ProjectSettings = dynamic(() => import("./settings/settings"));
+const ProjectSettings = dynamic(() => import("./settings/settings"), {
+  loading: () => <div className="min-h-72 flex-1 animate-pulse rounded-2xl border border-border bg-card/50" />,
+});
 const EndpointManager = dynamic(() => import("./endpoint/EndpointManager"));
 const IncidentLog = dynamic(() => import("./endpoint/IncidentLog"));
 const AssistantPanel = dynamic(() => import("./overview/section3/Ai_Chat_Card"));
