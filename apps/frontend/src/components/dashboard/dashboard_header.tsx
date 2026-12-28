@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   Bell,
   Gauge,
+  Plus,
   Search,
   Server,
   Shield,
@@ -31,6 +32,7 @@ interface DashboardHeaderProps {
   onTabChange: (tab: DashboardTab) => void;
   showProjectNavigation?: boolean;
   projectName?: string;
+  onCreateProject?: () => void;
 }
 
 const navigation: {
@@ -51,6 +53,7 @@ export default function DashboardHeader({
   onTabChange,
   showProjectNavigation = false,
   projectName,
+  onCreateProject,
 }: DashboardHeaderProps) {
   const { sessionUser } = useAuthSession();
   const [profileImageError, setProfileImageError] = useState(false);
@@ -99,6 +102,17 @@ export default function DashboardHeader({
           >
             <Search className="size-5" strokeWidth={1.7} />
           </button>
+
+          {!showProjectNavigation && onCreateProject && (
+            <button
+              type="button"
+              onClick={onCreateProject}
+              className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            >
+              <Plus className="size-4" />
+              New project
+            </button>
+          )}
         </div>
 
         {showProjectNavigation && (
