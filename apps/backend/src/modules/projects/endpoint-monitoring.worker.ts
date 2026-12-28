@@ -23,6 +23,10 @@ async function checkEndpoint(
 
   inFlight.add(key);
   const startedAt = Date.now();
+  let statusCode: number | null = null;
+  let responseTimeMs: number | null = null;
+  let errorMessage: string | null = null;
+  let status: "healthy" | "down" = "down";
 
   try {
     const response = await fetch(endpoint.url, {
@@ -30,30 +34,30 @@ async function checkEndpoint(
       redirect: "follow",
       signal: AbortSignal.timeout(endpoint.timeoutMs),
     });
-    const responseTimeMs = Date.now() - startedAt;
-    const healthy = endpoint.expectedStatusCodes.includes(response.status);
-
-    await recordEndpointCheck({
-      projectId,
-      endpointId,
-      status: healthy ? "healthy" : "down",
-      responseTimeMs,
-      statusCode: response.status,
-      errorMessage: healthy
-        ? null
-        : `Unexpected HTTP status ${response.status}.`,
-      checkedAt: new Date(),
-    });
+    statusCode = response.status;
+    responseTimeMs = Date.now() - startedAt;
+    status = endpoint.expectedStatusCodes.includes(response.status)
+      ? "healthy"
+      : "down";
+    if (status === "down") {
+      errorMessage = `Unexpected HTTP status ${response.status}.`;
+    }
+    await response.body?.cancel();
   } catch (error) {
+    responseTimeMs = Date.now() - startedAt;
+    errorMessage = error instanceof Error
+      ? error.message.slice(0, 500)
+      : "Endpoint request failed.";
+  }
+
+  try {
     await recordEndpointCheck({
       projectId,
       endpointId,
-      status: "down",
-      responseTimeMs: Date.now() - startedAt,
-      statusCode: null,
-      errorMessage: error instanceof Error
-        ? error.message.slice(0, 500)
-        : "Endpoint request failed.",
+      status,
+      responseTimeMs,
+      statusCode,
+      errorMessage,
       checkedAt: new Date(),
     });
   } finally {
