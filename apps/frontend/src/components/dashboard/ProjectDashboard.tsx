@@ -71,7 +71,7 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
     return () => window.clearInterval(timer);
   }, [loadProject]);
 
-  if (loading && !project) return <ProjectLoadingSkeleton />;
+  if (loading && !project) return <AsciiReveal loading={false} preset="terminal" origin="pointer"><ProjectLoadingSkeleton /></AsciiReveal>;
   if (error && !project) return <main className="min-h-dvh px-6 pt-10 text-sm text-destructive">{error}</main>;
   if (!project) return null;
 
