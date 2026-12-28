@@ -54,7 +54,7 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
 
   return (
     <main className="min-h-dvh text-foreground">
-      <DashboardHeader activeTab={activeTab} onTabChange={setActiveTab} showProjectNavigation />
+      <DashboardHeader activeTab={activeTab} onTabChange={setActiveTab} showProjectNavigation projectName={project.name} />
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         {error ? <p role="status" className="mt-3 text-xs text-destructive">{error}</p> : null}
         <div className="mt-6">
