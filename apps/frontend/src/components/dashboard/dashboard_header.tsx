@@ -100,7 +100,7 @@ export default function DashboardHeader({
             <Search className="size-5" strokeWidth={1.7} />
           </button>
 
-          <div className={`relative flex h-12 shrink-0 items-center overflow-hidden transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${showProjectNavigation ? "w-[280px] sm:w-[510px]" : "w-[142px]"}`}>
+          <div className={`relative flex h-12 shrink-0 items-center overflow-hidden transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${showProjectNavigation ? "w-[280px] sm:w-[560px]" : "w-[142px]"}`}>
             <button
               type="button"
               onClick={onCreateProject}
@@ -136,6 +136,7 @@ export default function DashboardHeader({
                     role="tab"
                     tabIndex={showProjectNavigation ? 0 : -1}
                     aria-selected={active}
+                    aria-label={label}
                     onClick={() => onTabChange(value)}
                     className={`inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full px-3.5 text-sm font-medium transition-[background-color,color,transform,opacity] duration-500 ease-out motion-reduce:transition-none sm:px-4 ${
                       active
@@ -145,7 +146,7 @@ export default function DashboardHeader({
                     style={{ transitionDelay: showProjectNavigation ? `${index * 45}ms` : "0ms" }}
                   >
                     <Icon className="size-4 shrink-0" strokeWidth={1.8} />
-                    {label}
+                    <span className="hidden sm:inline">{label}</span>
                   </button>
                 );
               })}
