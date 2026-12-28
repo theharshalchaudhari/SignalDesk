@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import DashboardHeader, { type DashboardTab } from "@/components/dashboard/dashboard_header";
+import { AsciiReveal } from "ascii-reveal";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -79,7 +80,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         projectName={projectName}
         onCreateProject={handleCreateProject}
       />
-      {children}
+      {showProjectNavigation ? children : (
+        <AsciiReveal key={pathname} loading={false} preset="terminal" origin="pointer">
+          {children}
+        </AsciiReveal>
+      )}
     </>
   );
 }
