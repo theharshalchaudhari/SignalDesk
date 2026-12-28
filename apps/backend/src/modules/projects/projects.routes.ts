@@ -3,7 +3,8 @@ import { z } from "zod";
 import { ProjectModel } from "./projects.model.js";
 import { createProjectApiKey, hashProjectApiKey } from "./project-key.js";
 import { validMonitorUrl } from "./monitor-url.js";
-import { upsertEndpointStatus } from "../../infrastructure/storage/supabase-status.js";
+import { recordEndpointCheck } from "./endpoint-monitoring.service.js";
+import { EndpointIncidentModel } from "./endpoint-incident.model.js";
 import { authenticate } from "../../middleware/auth.js";
 import { env } from "../../config/env.js";
 
@@ -31,6 +32,27 @@ const statusSchema = z.object({
   errorMessage: z.string().max(500).nullable().optional(),
   checkedAt: z.string().datetime().optional(),
 }).strict();
+
+const listProjectIncidents: RequestHandler = async (req, res, next) => {
+  try {
+    const project = await ProjectModel.findOne({
+      _id: req.params.projectId,
+      ownerUid: req.user!.uid,
+    }).select("_id").lean().exec();
+
+    if (!project) {
+      res.status(404).json({ error: "PROJECT_NOT_FOUND" });
+      return;
+    }
+
+    const incidents = await EndpointIncidentModel.find({ projectId: project._id })
+      .sort({ startedAt: -1 })
+      .limit(200)
+      .lean()
+      .exec();
+    res.json({ incidents });
+  } catch (error) { next(error); }
+};
 
 const listProjects: RequestHandler = async (req, res, next) => {
   try {
@@ -151,7 +173,7 @@ const ingestStatus: RequestHandler = async (req, res, next) => {
       res.status(404).json({ error: "ENDPOINT_NOT_FOUND" });
       return;
     }
-    await upsertEndpointStatus({
+    await recordEndpointCheck({
       projectId: project._id.toString(),
       endpointId: endpoint._id.toString(),
       status: parsed.data.status,
@@ -178,6 +200,7 @@ export const projectApiKeyAuth: RequestHandler = (req, res, next) => {
 projectsRoutes.get("/", authenticate, listProjects);
 projectsRoutes.post("/", authenticate, createProject);
 projectsRoutes.get("/:projectId", authenticate, getProject);
+projectsRoutes.get("/:projectId/incidents", authenticate, listProjectIncidents);
 projectsRoutes.post("/:projectId/endpoints", authenticate, addEndpoint);
 projectsRoutes.post("/:projectId/rotate-key", authenticate, rotateApiKey);
 projectsRoutes.post("/ingest/status", projectApiKeyAuth, ingestStatus);
