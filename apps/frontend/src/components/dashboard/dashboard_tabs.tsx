@@ -91,12 +91,12 @@ export default function DashboardTabs({
           <div className="shrink-0">
             <DashboardIntro projectName={projectName} projectDescription={projectDescription} endpoints={endpoints} incidents={incidents} />
           </div>
-          <div className="mt-4 grid min-h-[560px] flex-1 gap-4 lg:min-h-0 lg:grid-rows-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+          <div className="mt-4 grid min-h-[280px] flex-1 gap-4 lg:min-h-0 lg:grid-cols-[minmax(12rem,0.22fr)_minmax(0,1fr)_minmax(11rem,0.2fr)]">
             <SummaryCard incidents={incidents} endpoints={endpoints} />
             <IncidentFrequency incidents={incidents} />
             <SecurityInsights endpoints={endpoints} incidents={incidents} />
           </div>
-          <div className="grid min-h-[260px] gap-4 lg:min-h-0 lg:grid-cols-[1.45fr_0.78fr_1.05fr]">
+          <div className="grid min-h-[260px] flex-1 gap-4 lg:min-h-0 lg:grid-cols-[1.45fr_0.78fr_1.05fr]">
             <ActiveIncidents incidents={incidents} onViewAll={() => onTabChange("incidents")} />
             <IncidentStatistics incidents={incidents} />
             <AssistantPanel />
