@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import type { DashboardTab } from "./dashboard_header";
 import type { MonitoredEndpoint } from "./endpoint/EndpointManager";
 import type { OverviewIncident } from "./overview/overview_types";
-import ProjectSettings from "./settings/settings";
+const ProjectSettings = dynamic(() => import("./settings/settings"));
 const EndpointManager = dynamic(() => import("./endpoint/EndpointManager"));
 const IncidentLog = dynamic(() => import("./endpoint/IncidentLog"));
 const AssistantPanel = dynamic(() => import("./overview/section3/Ai_Chat_Card"));
