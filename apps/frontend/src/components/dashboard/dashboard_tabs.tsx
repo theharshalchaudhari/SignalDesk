@@ -96,7 +96,7 @@ export default function DashboardTabs({
             <IncidentFrequency incidents={incidents} />
             <SecurityInsights endpoints={endpoints} incidents={incidents} />
           </div>
-          <div className="grid min-h-[260px] flex-1 gap-4 lg:min-h-0 lg:grid-cols-[1.45fr_0.78fr_1.05fr]">
+          <div className="mt-4 grid min-h-[260px] flex-1 gap-4 lg:min-h-0 lg:grid-cols-[1.45fr_0.78fr_1.05fr]">
             <ActiveIncidents incidents={incidents} onViewAll={() => onTabChange("incidents")} />
             <IncidentStatistics incidents={incidents} />
             <AssistantPanel />
