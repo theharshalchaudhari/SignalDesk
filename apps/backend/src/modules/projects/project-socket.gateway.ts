@@ -1,6 +1,6 @@
 import { Server } from "socket.io";
 import { z } from "zod";
-import { env, corsOrigins } from "../../config/env.js";
+import { corsOrigins } from "../../config/env.js";
 import { hashProjectApiKey } from "./project-key.js";
 import { ProjectModel } from "./projects.model.js";
 import { recordEndpointCheck } from "./endpoint-monitoring.service.js";
