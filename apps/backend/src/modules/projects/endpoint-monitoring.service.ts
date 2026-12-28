@@ -28,7 +28,6 @@ export async function recordEndpointCheck(
   if (!endpoint) return;
 
   const isUp = result.status === "healthy";
-  const statusLabel = isUp ? "UP" : "DOWN";
   const message = isUp
     ? "Endpoint responded with an expected status code."
     : result.errorMessage ?? (
