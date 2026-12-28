@@ -12,7 +12,7 @@ function SkeletonCard({ children, className = "" }: { children: ReactNode; class
 }
 
 function SkeletonLines({ count = 3 }: { count?: number }) {
-  return <AsciiSkeleton variant="braille" lines={count} />;
+  return <AsciiSkeleton variant="terminal" lines={count} />;
 }
 
 export default function ProjectLoadingSkeleton() {
@@ -28,7 +28,7 @@ export default function ProjectLoadingSkeleton() {
             <div key={index} className="space-y-2">
               <SkeletonLines count={1} />
               <div className="h-7 overflow-hidden">
-                <AsciiSkeleton variant="braille" rows={2} width={28} height={28} />
+                <AsciiSkeleton variant="terminal" rows={2} width={28} height={28} />
               </div>
             </div>
           ))}
@@ -53,13 +53,13 @@ export default function ProjectLoadingSkeleton() {
               <div className="w-36"><SkeletonLines count={1} /></div>
             </div>
             <div className="min-h-0 flex-1 overflow-hidden rounded-lg">
-              <AsciiSkeleton variant="braille" rows={14} width={80} height={80} />
+              <AsciiSkeleton variant="terminal" rows={14} width={80} height={80} />
             </div>
           </SkeletonCard>
 
           <SkeletonCard className="hidden lg:flex lg:flex-col">
             <div className="mb-5"><SkeletonLines count={1} /></div>
-            <AsciiSkeleton variant="braille" rows={8} width={48} height={48} />
+            <AsciiSkeleton variant="terminal" rows={8} width={48} height={48} />
             <div className="mt-auto"><SkeletonLines count={2} /></div>
           </SkeletonCard>
         </div>
@@ -79,7 +79,7 @@ export default function ProjectLoadingSkeleton() {
           <SkeletonCard className="hidden min-h-[220px] md:block">
             <div className="mb-5 w-32"><SkeletonLines count={1} /></div>
             <div className="flex justify-center">
-              <AsciiSkeleton variant="braille" rows={8} width={96} height={96} circle />
+              <AsciiSkeleton variant="terminal" rows={8} width={96} height={96} circle />
             </div>
           </SkeletonCard>
 
