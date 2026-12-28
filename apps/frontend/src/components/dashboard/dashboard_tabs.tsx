@@ -87,14 +87,16 @@ export default function DashboardTabs({
   switch (activeTab) {
     case "overview":
       return (
-        <div>
-          <DashboardIntro projectName={projectName} projectDescription={projectDescription} endpoints={endpoints} incidents={incidents} />
-          <div className="mt-6 grid gap-4 lg:min-h-[clamp(20rem,42svh,30rem)] lg:grid-cols-[minmax(12rem,0.22fr)_minmax(0,1fr)_minmax(11rem,0.2fr)]">
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="shrink-0">
+            <DashboardIntro projectName={projectName} projectDescription={projectDescription} endpoints={endpoints} incidents={incidents} />
+          </div>
+          <div className="mt-4 grid min-h-[560px] flex-1 gap-4 lg:min-h-0 lg:grid-rows-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
             <SummaryCard incidents={incidents} endpoints={endpoints} />
             <IncidentFrequency incidents={incidents} />
             <SecurityInsights endpoints={endpoints} incidents={incidents} />
           </div>
-          <div className="mt-4 grid gap-4 lg:grid-cols-[1.45fr_0.78fr_1.05fr]">
+          <div className="grid min-h-[260px] gap-4 lg:min-h-0 lg:grid-cols-[1.45fr_0.78fr_1.05fr]">
             <ActiveIncidents incidents={incidents} onViewAll={() => onTabChange("incidents")} />
             <IncidentStatistics incidents={incidents} />
             <AssistantPanel />
