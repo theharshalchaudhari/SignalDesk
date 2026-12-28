@@ -5,6 +5,7 @@ import type { IncidentFrequencyPoint } from "./overview/section2/Incident_Freque
 import type { MonitoredEndpoint } from "./endpoint/EndpointManager";
 
 import EndpointManager from "./endpoint/EndpointManager";
+import IncidentLog from "./endpoint/IncidentLog";
 import AssistantPanel from "./overview/section3/Ai_Chat_Card";
 import TeamPreview from "./teams";
 import ActiveIncidents from "./overview/section3/Active_Incidents";
@@ -63,7 +64,7 @@ export default function DashboardTabs({
       );
 
     case "incidents":
-      return <div />;
+      return <IncidentLog projectId={projectId} />;
 
     case "metrics":
       return <div />;
