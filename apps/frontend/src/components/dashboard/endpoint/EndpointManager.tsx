@@ -12,6 +12,11 @@ export type MonitoredEndpoint = {
   timeoutMs: number;
   expectedStatusCodes: number[];
   enabled: boolean;
+  currentStatus?: "healthy" | "degraded" | "down" | "unknown";
+  lastStatusCode?: number | null;
+  lastResponseTimeMs?: number | null;
+  lastError?: string | null;
+  lastCheckedAt?: string | null;
   createdAt: string;
 };
 
@@ -147,6 +152,9 @@ export default function EndpointManager({
                   <Clock3 className="size-3.5" />
                   {endpoint.intervalMs / 1000}s
                 </span>
+                <span>{endpoint.currentStatus === "healthy" ? "Up" : endpoint.currentStatus === "down" || endpoint.currentStatus === "degraded" ? "Down" : "Awaiting check"}</span>
+                {endpoint.lastStatusCode !== null && endpoint.lastStatusCode !== undefined && <span>HTTP {endpoint.lastStatusCode}</span>}
+                {endpoint.lastCheckedAt && <span>Checked {new Date(endpoint.lastCheckedAt).toLocaleTimeString()}</span>}
                 <span>{endpoint.enabled ? "Enabled" : "Disabled"}</span>
               </div>
             </div>
