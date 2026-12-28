@@ -93,7 +93,7 @@ export default function DashboardTabs({
           </div>
           <div className="mt-4 grid min-h-[280px] flex-1 gap-4 lg:min-h-0 lg:grid-cols-[minmax(12rem,0.22fr)_minmax(0,1fr)_minmax(11rem,0.2fr)]">
             <SummaryCard incidents={incidents} endpoints={endpoints} />
-            <IncidentFrequency incidents={incidents} />
+            <IncidentFrequency incidents={incidents} endpoints={endpoints} />
             <SecurityInsights endpoints={endpoints} incidents={incidents} />
           </div>
           <div className="mt-4 grid min-h-[260px] flex-1 gap-4 lg:min-h-0 lg:grid-cols-[1.45fr_0.78fr_1.05fr]">
