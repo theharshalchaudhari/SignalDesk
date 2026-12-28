@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { DashboardTab } from "./dashboard_header";
 import DashboardTabs from "./dashboard_tabs";
+import ProjectLoadingSkeleton from "./project-loading-skeleton";
 import type { MonitoredEndpoint } from "./endpoint/EndpointManager";
 import type { OverviewIncident } from "./overview/overview_types";
 
@@ -61,12 +62,15 @@ export default function ProjectDashboard({ projectId }: { projectId: string }) {
   }, []);
 
   useEffect(() => {
+    setProject(null);
+    setIncidents([]);
+    setLoading(true);
     void loadProject();
     const timer = window.setInterval(() => void loadProject(true), 15_000);
     return () => window.clearInterval(timer);
   }, [loadProject]);
 
-  if (loading && !project) return <main className="min-h-dvh px-6 pt-10 text-sm text-muted-foreground">Loading project monitoring data...</main>;
+  if (loading && !project) return <ProjectLoadingSkeleton />;
   if (error && !project) return <main className="min-h-dvh px-6 pt-10 text-sm text-destructive">{error}</main>;
   if (!project) return null;
 
